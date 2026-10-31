@@ -148,7 +148,9 @@ For Gia's #26 review, see the [proposed report contract](docs/report-contract-pr
 | `src/discussion_intelligence/` | Public pipeline, retrieval, report models, adapters, CLI |
 | `artifacts/` | Canonical schema, connectors, dataset loaders, evaluation scaffolds |
 | `utils/modeling_data/` | Existing deterministic dataset preparation and leakage checks |
+| `utils/quality/` | CGA-CMV civility target, quality scorers, cached sentence embeddings and metrics |
 | `experiments/franceli/` | Training/evaluation experiments, separate from inference |
+| `experiments/quality_scoring/` | Quality scorer comparison and its generated results |
 | `users/franceli/dataset_finalization/` | Existing dataset cleaning and EDA |
 | `utils/reddit_scraper.py` | Sonia's Arctic Shift scraper |
 | `data/` | Small reference conversations, dataset card, split manifest; [data documentation](data/README.md) |
@@ -186,6 +188,8 @@ uv build
 CI runs lint, tests, the reference demo, and package builds on Python 3.11–3.13. Dependency installation needs network access; the tests and demo do not. No large dataset or model download is part of CI.
 
 The starter `CgaCmvLoader` now follows a linear reply chain, excludes the final outcome before taking the context limit, and hashes a shared pair key when available. This intentionally changes leaky short-thread examples and some hash split assignments. Malformed chains raise instead of guessing an outcome. It does not replace Gia's official-split benchmark loader or reproduce PR #22's metrics.
+
+The CGA-CMV quality target, context rules, pair-preserving splits and results are documented in [`docs/quality-scoring.md`](docs/quality-scoring.md). On the official test split (1,364 threads), test ROC-AUC is 0.559 for a length-only baseline, 0.611 for TF-IDF, 0.647 for all-MiniLM-L6-v2 and 0.664 for all-mpnet-base-v2 embeddings, each with logistic regression.
 
 Before December, export/version fitted model artifacts, integrate reviewed clustering and quality work, and evaluate retrieval recall@k plus human-reviewed report coverage and citation usefulness on held-out threads. Exact quotations establish source attribution, not factual correctness, completeness, or human-rated summary quality.
 
