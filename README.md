@@ -104,7 +104,7 @@ flowchart TD
 | Modeling datasets and leakage checks | Existing Gia Khanh contribution; [dataset contracts](docs/modeling-datasets.md) |
 | Discourse models | Aisha's baselines and Franceli's context experiments exist; production fitted artifacts are not shipped |
 | Discourse inference integration | Working text and target/parent adapters for caller-supplied fitted objects |
-| Quality model | Gia's [PR #22](https://github.com/Break-Through-Tech/Market-Research-1A-discussion-intelligence-toolkit/pull/22) remains separate; conversation-level **P(civil)** adapter available |
+| Quality model | Gia's CGA-CMV civility scorers in `utils/quality/` ([write-up](docs/quality-scoring.md)); conversation-level **P(civil)** adapter available; no fitted bundle committed yet |
 | Topic clustering | Franceli's fitted 16-cluster MiniLM model and adapter are integrated via #33; numeric IDs still need interpretable names |
 | Retrieval | Working deterministic TF-IDF/cosine; optional `embed(texts)` backend compatible with `TextEmbedder` |
 | Report generation | Working extractive fallback, strict citation validation, JSON and Markdown |
@@ -142,7 +142,7 @@ uv sync --locked --extra reddit      # pandas, pyarrow, requests for reference i
 uv sync --locked --extra corpora     # ConvoKit corpus download/loading
 ```
 
-Installing an extra does not select or download a model. Supply an already loaded embedder to `EvidenceIndex` or `analyze`. When PR #22 is approved and merged, its `SentenceTransformerEmbedder.embed(texts)` can be injected directly. This branch includes no code copied from that PR.
+Installing an extra does not select or download a model. Supply an already loaded embedder to `EvidenceIndex` or `analyze`. `utils.quality.embeddings.SentenceTransformerEmbedder` implements `embed(texts)` and can be injected directly.
 
 ## Evaluation and review demos
 
@@ -155,7 +155,7 @@ uv run --offline python examples/synthesis_provider_demo.py --mode fabricated
 
 The second command demonstrates rejection of an unsupported claim and safe extractive fallback using a deterministic mock; **no LLM executes**. `--mode quote` demonstrates an accepted quotation, and `--mode error` demonstrates a provider exception.
 
-For Gia's #26 review, see the [proposed report contract](docs/report-contract-proposal.md), [JSON Schema snapshot](examples/insight-report.schema.json), and [actual karma sample report](examples/karma-report.md). Report v1 fields, presentation and exact-quotation policy remain unchanged. The [November team audit](docs/november-team-audit.md) separates implemented code from pending artifacts and owner decisions.
+The report layout decided in #26 is described in [docs/report-format.md](docs/report-format.md), with a [full example](examples/full-report-example.md). It builds on the [report contract](docs/report-contract-proposal.md), [JSON Schema snapshot](examples/insight-report.schema.json), and [actual karma sample report](examples/karma-report.md). Report v1 fields and the exact-quotation policy remain unchanged. The [November team audit](docs/november-team-audit.md) separates implemented code from pending artifacts and owner decisions.
 
 ## Repository map
 
@@ -164,7 +164,9 @@ For Gia's #26 review, see the [proposed report contract](docs/report-contract-pr
 | `src/discussion_intelligence/` | Public pipeline, retrieval, report models, adapters, CLI |
 | `artifacts/` | Canonical schema, connectors, dataset loaders, evaluation scaffolds |
 | `utils/modeling_data/` | Existing deterministic dataset preparation and leakage checks |
+| `utils/quality/` | CGA-CMV civility target, quality scorers, cached sentence embeddings and metrics |
 | `experiments/franceli/` | Training/evaluation experiments, separate from inference |
+| `experiments/quality_scoring/` | Quality scorer comparison and its generated results |
 | `users/franceli/dataset_finalization/` | Existing dataset cleaning and EDA |
 | `utils/reddit_scraper.py` | Sonia's Arctic Shift scraper |
 | `data/` | Small reference conversations, dataset card, split manifest; [data documentation](data/README.md) |
@@ -183,7 +185,7 @@ See the [December audit and owner handoffs](docs/final-readiness-audit.md). Gia'
 |---|---|
 | Aisha Mouss | Majority-class and TF-IDF + Logistic Regression baselines (`b2624bf`); exact-quotation LLM provider in PR #29 |
 | Franceli Gonzalez | Baseline integration, context-aware discourse classifier and evaluation, dataset cleaning/EDA; clustering issue #17 |
-| Gia Khanh (Gin-CS) | Modeling-data preparation, deterministic splits/leakage checks; quality and embedding work in unmerged PR #22 |
+| Gia Khanh (Gin-CS) | Modeling-data preparation, deterministic splits/leakage checks; CGA-CMV quality scoring and embedding comparison (`utils/quality/`) |
 | Sonia Tyburczy | Arctic Shift Reddit scraper (`02531f1`) |
 | Rohan Verma (rverma44-sudo) | November integration implementation prepared by the coding agent on Rohan's branch for his review; no personal-authorship claim |
 
@@ -201,7 +203,9 @@ uv build
 
 CI runs lint, tests, the reference demo, and package builds on Python 3.11–3.13. Dependency installation needs network access; the tests and demo do not. No large dataset or model download is part of CI.
 
-The starter `CgaCmvLoader` now follows a linear reply chain, excludes the final outcome before taking the context limit, and hashes a shared pair key when available. This intentionally changes leaky short-thread examples and some hash split assignments. Malformed chains raise instead of guessing an outcome. It does not replace Gia's official-split benchmark loader or reproduce PR #22's metrics.
+The starter `CgaCmvLoader` now follows a linear reply chain, excludes the final outcome before taking the context limit, and hashes a shared pair key when available. This intentionally changes leaky short-thread examples and some hash split assignments. Malformed chains raise instead of guessing an outcome. For the official-split quality benchmark, use `utils.quality.cga_cmv.load_quality_dataset`.
+
+The CGA-CMV quality target, context rules, pair-preserving splits and results are documented in [`docs/quality-scoring.md`](docs/quality-scoring.md). On the official test split (1,364 threads), test ROC-AUC is 0.559 for a length-only baseline, 0.611 for TF-IDF, 0.647 for all-MiniLM-L6-v2 and 0.664 for all-mpnet-base-v2 embeddings, each with logistic regression.
 
 Before December, export/version fitted model artifacts, integrate reviewed clustering and quality work, and evaluate retrieval recall@k plus human-reviewed report coverage and citation usefulness on held-out threads. Exact quotations establish source attribution, not factual correctness, completeness, or human-rated summary quality.
 

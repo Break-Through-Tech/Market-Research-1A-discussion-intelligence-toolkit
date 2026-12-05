@@ -236,7 +236,7 @@ class CgaCmvLoader:
 
     Splits hash a matched-pair key when pair_id is present, otherwise the
     conversation ID. For benchmark reproduction use the official-split quality
-    loader proposed in PR #22; this starter keeps its historical hash policy.
+    loader in utils.quality.cga_cmv; this starter keeps its historical hash policy.
     Note: the corpus is balanced by design (pairs of awry/non-awry threads
     matched on opener), so train/dev/test stay roughly balanced too.
     """
