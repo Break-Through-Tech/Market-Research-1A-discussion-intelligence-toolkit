@@ -8,6 +8,8 @@ Pre-publication verification reran the full core-only suite: **255 passed, 1 ski
 
 ## Before and after
 
+This table records the initial ingestion-only snapshot before Gia's work merged. Latest main reconciliation and actual civility/embedding results are recorded in the [publication follow-up](#publication-and-combined-integration-follow-up).
+
 | Check | Before implementation | Final result |
 |---|---|---|
 | Locked core install | Passed | Passed with `uv sync --locked`; optional packages removed before the final core-only test run. |
@@ -132,3 +134,60 @@ All session data/reports/logs are **temporary local outputs**, outside Git (may 
 The combined demo prints a fresh output directory at runtime. That location varies by machine and is not a required input path.
 
 This demonstrates ingestion, source integrity, component execution and package behavior. It does not establish production readiness, factual truth, independent annotation quality, calibrated civility, accurate discourse predictions, useful theme names or a successful live LLM run. Remaining work and contributor responsibilities are in the [prioritized audit plan](final-readiness-audit.md).
+
+## Publication and combined integration follow-up
+
+[Ingestion PR #34](https://github.com/Break-Through-Tech/Market-Research-1A-discussion-intelligence-toolkit/pull/34) was opened against main from implementation commit `40080e6`. Its initial push and PR Actions matrices passed Python 3.11–3.13. No ingestion-related CI failure needed repair. The connected GitHub app could not create the PR (403 permission error); the already authenticated GitHub CLI created it successfully.
+
+Gia's December 5 heads were reviewed: quality #22 `fbf8cb8` (including lightweight serialization `afd9f69`) and reports #32 `2b3f211`. Both targeted main and passed their own three-version CI. A **separate local integration worktree**, commit `4f5e464`, combined the exact owner heads with ingestion; **283 passed, no skips, one existing constant-input Spearman warning** (32.17 s). Scoped lint/format, wheel/sdist, installed-wheel regression and the offline reference demo passed. Owner quality and renderer source remained byte-for-byte unchanged. The only integration conflict was README status rows; both contributors' updates were preserved.
+
+During this work another actor merged #22 and #32, advancing main to `6770c48`. This agent did not merge those PRs or close issues. The feature branch safely merged that main locally (history preserved, no force push), then reran the suite: **283 passed, no skips, the same warning** (16.01 s). Source/model/test content matches the separately validated integration tree. Current PR checks remain visible on #34; earlier 255/1-skip counts above are historical ingestion-only results.
+
+### Actual fitted civility export
+
+No prebuilt civility bundle was available in Git. The documented export workflow was reproduced using Gia's **unchanged** `EmbeddingScorer` and official-split loader. The public CGA-CMV corpus downloaded through ConvoKit into temporary storage. The first attempt with the platform CA bundle failed certificate verification; using the locked environment's certifi CA bundle succeeded, with verification enabled. The existing cached MiniLM encoder was used on CPU (four Torch threads); MPNet was not downloaded or executed in this session.
+
+| Measured property | Result |
+|---|---|
+| Encoder / regularization | `sentence-transformers/all-MiniLM-L6-v2`, C = 0.0003 (owner-selected configuration; no new tuning) |
+| Actual filtered train/dev/test conversations | 4,089 / 1,367 / 1,364 |
+| Leakage checks | Passed; final outcomes excluded, official pair-preserving splits retained |
+| Measured test ROC-AUC | **0.6472544719642243**, matching Gia's committed MiniLM result |
+| Export | **23,117 bytes**, SHA-256 `b06c082c29745b4fe6730c16bf5b1a41011ab1977c755bc2e01224248639cc57` |
+| Export contents | Fitted scaler/LR and encoder settings; no serialized encoder or cached vectors |
+| Reload | Our freshly generated trusted artifact loaded through `load_trusted_bundle`; encoder/cache initially empty and cache writes disabled |
+| Unseen discussion P(civil) | **0.6231441497802734**, conversation-level, from 22 observed utterances |
+| Actual-model validation runtime | About 130.5 s after imports, using cached encoder weights |
+
+This reproduces an actual **local export**, not a permanent owner-approved/versioned model release. The model is trained on CMV civility and its cross-subreddit probability is not an accuracy or calibration guarantee. Per-comment argument-quality fields remain empty. The measured AUC belongs to the official CGA-CMV test split, not the unseen Reddit thread. MPNet's published 0.664 remains owner-reported historical evidence here.
+
+### Embedding retrieval and renderer compatibility
+
+A bundle containing only `civility_model` does **not** automatically connect its embedder to retrieval. This was verified: quality was available, embeddings unavailable, and retrieval remained TF-IDF. `examples/combined_demo.py` also does not supply a quality scorer by default.
+
+The existing public injection interface was then exercised explicitly:
+
+```python
+components = load_trusted_bundle(trusted_bundle_path)
+components["embedder"] = components["quality_scorer"].model.embedder
+components["clusterer"] = SemanticTopicClusterer(
+    components["embedder"].model,
+    trusted_repository_kmeans_model,
+    normalize_embeddings=True,
+)
+report = analyze(
+    conversation, query="game development time experience complexity", top_k=8, **components
+)
+```
+
+Use the imports and training recipe in [Gia's scorer guide](quality-scoring.md#using-the-scorer-in-the-pipeline), and the existing trusted clustering loading code in `examples/combined_demo.py`. The variables above represent a freshly exported trusted bundle, validated canonical conversation and the repository-owned fitted K-Means object; no untrusted deserialization is implied. A bundle may also explicitly supply the existing `embedder` key. There is no automatic default/model-choice change in this PR.
+
+The unseen combined run reported **quality, clustering, embeddings and retrieval available**, 22/22 topic assignments and eight selected excerpts. The reloaded MiniLM encoder object was reused for scoring, clustering and retrieval. Gia's `embed()` cache is reused by scoring/retrieval; the existing clusterer still calls `encode()` directly and can encode the texts again. No shared-cache architecture was added.
+
+The built combined wheel was also installed into an isolated temporary target and imported using `python -I`, with the import location asserted. Its real CLI ingested the unseen raw export and loaded our actual trusted civility bundle, reproducing P(civil) 0.6231441497802734 and the improved Markdown layout. This validates the installed owner modules as well as source execution; the bundle remains external to the wheel.
+
+Gia's improved Markdown showed 13 participants, two numeric themes, 0.62 civility, linked key points without repeating their theme quotations, explicit clipping ellipses and compact source evidence. JSON quotations/source IDs/text/URLs were checked against the canonical source. Discourse stayed unavailable and synthesis stayed deterministic/extractive; Franceli's discourse/topic-name work and Aisha's live validation were not duplicated.
+
+Temporary outputs from this follow-up (outside Git) are `minilm-civility.joblib`, `actual-model-results.json` (versions, source hashes and provenance), `unseen-quality-only.json/.md`, and `unseen-combined.json/.md`. The corpus, encoder cache and reports are not included in the branch. Reproduction uses `uv sync --locked --extra corpora --extra embeddings`, then the owner recipe with `uv run --no-sync` to reuse that installed environment. Python 3.12.15, sentence-transformers 5.7.0, scikit-learn 1.9.1, NumPy 2.5.4, Torch 2.15.0 and ConvoKit 4.1.2 were used.
+
+Remaining handoffs: owner-approved fitted bundle/versioned encoder provenance and MiniLM-versus-MPNet choice; Franceli's actual discourse and readable topics; Aisha's live Gemini results; independent retrieval/report usefulness and cross-domain calibration review. Since #22/#32 are already merged, recommended next review is #34 against latest main, followed by those owner integrations and final release checks. This agent did not merge #34 or alter issue state.
