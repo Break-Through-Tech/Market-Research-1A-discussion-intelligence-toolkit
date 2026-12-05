@@ -57,9 +57,9 @@ Every point is an exact quotation of a comment. When the quotation starts or sto
 
 When a clusterer supplies topics, each topic becomes a `### Theme <cluster id> (n of N comments)` subsection that lists its excerpts. The count shows how much of the thread the theme covers. Themes appear in the order of their highest-ranked excerpt. Excerpts whose comment has no topic go under `Not assigned to a theme`.
 
-The cluster ID is displayed as it is. Topic names are not generated yet, so a clusterer that wants readable names can return them as its cluster IDs. This is the open point to agree on with the clustering work in #17.
+The cluster ID is displayed as it is. Franceli's trained clusterer from #17 (merged in PR #30) returns numeric IDs, so themes currently read `Theme 11`, `Theme 5` and so on. A clusterer that wants readable names can return them as its cluster IDs; generating those names is still open.
 
-Key points repeats the top excerpts that also appear under their theme. That is intended, because the grouping is the new information. Without topics there is no grouping, so the report shows only the remaining excerpts under More excerpts and does not print the same quotation twice.
+Themes do not quote a key point again. When a theme contains key points, it opens with `Also in Key points:` and links to their source comments, then quotes only its other excerpts. The grouping is the new information, and with Franceli's clusterer one theme held 6 of the 7 comments of the buildapc thread, so repeating the quotes would have doubled most of the section. Without topics there is no grouping, so the remaining excerpts go under More excerpts. Agreement, disagreement and questions still quote their excerpts in full, even when one is also a key point, because the label is shown next to the quotation.
 
 ### Agreement, disagreement and questions
 
@@ -90,8 +90,10 @@ Component availability is a table with one row per component: its state and the 
 
 The full example comes from `examples/report_format_demo.py`. Its labels, themes and civility value are produced by simple placeholder rules, not by the team's models, so it illustrates the layout only.
 
+The layout was also rendered with real models on both reference threads: Franceli's trained topic clusterer (`artifacts/topic_clustering/semantic/`) and a CGA-CMV civility scorer from #22 (all-mpnet-base-v2 + logistic regression). Both threads produced two themes and a civility estimate (0.73 for the buildapc thread). Discourse labels were not checked with a real model, because no fitted classifier is committed yet.
+
 ## Not decided here
 
-- Readable theme names, which depend on the clustering output in #17.
+- Readable theme names. The trained clusterer returns numeric IDs.
 - Generated (non-quoted) summaries. They need the separately versioned contract described in the proposal, and the layout would then have to tell quotations and generated text apart.
 - How readable the report is for people outside the team. The layout has been checked on the two reference threads only, and a review with real readers is still needed.

@@ -87,6 +87,38 @@ def test_excerpts_are_not_repeated_without_themes():
     )
 
 
+def test_themes_link_to_key_points_instead_of_repeating_them():
+    # Franceli's trained clusterer put 6 of 7 comments of this thread in one theme,
+    # so a theme can hold every key point.
+    class OneTheme:
+        def assign(self, utterances):
+            return {u.id: "7" for u in utterances}
+
+    report = analyze(load_reference_conversations(SAMPLE)[0], top_k=5, clusterer=OneTheme())
+    markdown = report.to_markdown()
+    theme = markdown.split("### Theme 7 (7 of 7 comments)")[1].split("## Component")[0]
+    key_ids = [uid for claim in report.summary for uid in claim.evidence_ids]
+    assert len(key_ids) == 3
+    assert theme.startswith("\n\nAlso in Key points: ")
+    assert all(
+        f"(#evidence-{uid.replace(':', '%3A')})" in theme.split("\n\n")[1] for uid in key_ids
+    )
+    assert theme.count("> Source: ") == 2
+    assert markdown.count("> Source: ") == 5
+    assert "No supported excerpts selected." not in markdown
+
+
+def test_theme_made_only_of_key_points_shows_just_the_links():
+    class TopThree:
+        def assign(self, utterances):
+            return {"reddit:t1_c6fwalq": "1", "reddit:t1_c6fwamd": "1", "reddit:t1_c6fwhtv": "1"}
+
+    report = analyze(load_reference_conversations(SAMPLE)[0], top_k=3, clusterer=TopThree())
+    theme = report.to_markdown().split("### Theme 1 (3 of 7 comments)\n\n")[1].split("\n\n#")[0]
+    assert theme.startswith("Also in Key points: ")
+    assert "> " not in theme and "No supported excerpts selected." not in theme
+
+
 def test_cut_quotations_are_marked(conversation):
     report = analyze(conversation, query="RAID storage", top_k=1)
     uid = report.summary[0].evidence_ids[0]

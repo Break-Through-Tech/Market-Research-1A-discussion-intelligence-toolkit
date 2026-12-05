@@ -149,7 +149,14 @@ class InsightReport(ReportModel):
                 elif section.heading == "Discussion excerpts":
                     heading = "Not assigned to a theme"
                 lines.extend([f"### {heading}", ""])
-                self._add_claims(lines, section.points)
+                # Name the key points in this theme instead of quoting them again.
+                shown = [p for p in section.points if p in self.summary]
+                rest = [p for p in section.points if p not in self.summary]
+                if shown:
+                    ids = dict.fromkeys(uid for p in shown for uid in p.evidence_ids)
+                    lines.extend([f"Also in Key points: {', '.join(map(_cite, ids))}", ""])
+                if rest or not shown:
+                    self._add_claims(lines, rest)
         else:
             # Without themes the sections would only repeat the key points.
             rest = [

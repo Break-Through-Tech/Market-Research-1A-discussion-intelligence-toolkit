@@ -34,13 +34,7 @@ Conversation: <code>reddit:t3_10r2f8</code>
 
 ### Theme 1 (3 of 7 comments)
 
-> 1. \[I'm a fan of MSi cards personally\](http://pcpartpicker.com/part/msi-video-card-r7970lightning). 2. I assume you mean RAID-0? Never use RAID-0 for your data drives, it increases the likelihood of lost data due to a drive failure. If you want a RAID, then do a RAID-5/6 with three drives, but I don't see why you would need much faster than a single 7200 for your data drive since you have an SSD. …
->
-> Source: [reddit:t1\_c6fwalq](#evidence-reddit%3At1_c6fwalq)
-
-> With the video card is there a significant difference to justify the $100 increase?
->
-> Source: [reddit:t1\_c6fwhtv](#evidence-reddit%3At1_c6fwhtv)
+Also in Key points: [reddit:t1\_c6fwalq](#evidence-reddit%3At1_c6fwalq), [reddit:t1\_c6fwhtv](#evidence-reddit%3At1_c6fwhtv)
 
 > Well, the biggest thing with this one is that it has a higher base clock than the other 7970s. There's another MSI card that's around the same price as the Sapphire which will overclock just as well.
 >
@@ -48,9 +42,7 @@ Conversation: <code>reddit:t3_10r2f8</code>
 
 ### Theme 2 (3 of 7 comments)
 
-> You're looking for discounts, and while it's not a student one I'd highly suggest dropping to 8GB of RAM instead of 16. Unless you 100% know you'll need it.
->
-> Source: [reddit:t1\_c6fwamd](#evidence-reddit%3At1_c6fwamd)
+Also in Key points: [reddit:t1\_c6fwamd](#evidence-reddit%3At1_c6fwamd)
 
 ### Not assigned to a theme
 
