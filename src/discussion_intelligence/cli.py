@@ -1,19 +1,16 @@
-"""Small offline CLI: reference JSONL or canonical Conversation JSON input."""
+"""Analyze local threaded discussion exports or opt in to archived Reddit retrieval."""
 
 import argparse
 from pathlib import Path
 
-from artifacts.schema import Conversation
-
 from .bundles import load_trusted_bundle
+from .ingestion import add_input_arguments, conversations_from_args
 from .pipeline import analyze
-from .sample import load_reference_conversations
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", type=Path, required=True, help="Reference JSONL path")
-    parser.add_argument("--canonical", action="store_true", help="Read one canonical JSON object")
+    add_input_arguments(parser)
     parser.add_argument("--conversation-index", type=int, default=0, help="Zero-based JSONL record")
     parser.add_argument(
         "--query", help="Retrieve excerpts for this query; otherwise use centroid ranking"
@@ -32,11 +29,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.conversation_index < 0:
             raise ValueError("conversation-index must be nonnegative")
-        conversations = (
-            [Conversation.model_validate_json(args.input.read_text(encoding="utf-8"))]
-            if args.canonical
-            else load_reference_conversations(args.input)
-        )
+        conversations = conversations_from_args(args)
         if args.conversation_index >= len(conversations):
             raise ValueError(
                 f"conversation-index outside input containing {len(conversations)} conversations"

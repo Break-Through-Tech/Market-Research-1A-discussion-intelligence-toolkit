@@ -39,6 +39,8 @@ def test_wheel_contains_future_subpackages_and_cli_runs_outside_checkout(tmp_pat
         assert "utils/integration_fixture/__init__.py" in names
         assert "utils/modeling_data/normalize.py" in names
         assert "discussion_intelligence/cli.py" in names
+        assert "discussion_intelligence/ingestion.py" in names
+        assert "discussion_intelligence/reddit.py" in names
         assert "artifacts/schema.py" in names
         assert not any(
             name.startswith(("tests/", "experiments/", "data/", "src/")) for name in names
@@ -102,3 +104,40 @@ def test_wheel_contains_future_subpackages_and_cli_runs_outside_checkout(tmp_pat
     report = json.loads(result.stdout)
     assert report["summary"][0]["evidence_ids"] == ["reddit:t1_c6fwalq"]
     assert report["components"]["quality"]["state"] == "unavailable"
+    raw = tmp_path / "raw.json"
+    raw.write_text(
+        json.dumps(
+            {
+                "post": {
+                    "id": "newpost",
+                    "title": "A new discussion",
+                    "selftext": "Python questions",
+                },
+                "comments": [
+                    {"id": "newreply", "parent_id": "t3_newpost", "body": "Try a small game"}
+                ],
+            }
+        )
+    )
+    raw_result = subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            "-c",
+            bootstrap + "from discussion_intelligence.cli import main; raise SystemExit(main())",
+            "--input",
+            str(raw),
+            "--input-format",
+            "reddit",
+            "--format",
+            "json",
+        ],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    raw_report = json.loads(raw_result.stdout)
+    assert raw_report["conversation_id"] == "reddit:t3_newpost"
+    assert raw_report["evidence"]["reddit:t1_newreply"]["source_id"] == "newreply"
