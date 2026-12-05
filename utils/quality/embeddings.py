@@ -10,7 +10,9 @@ vectors are cached per model under `data/processed/embeddings/` (gitignored),
 keyed by the SHA-256 of each text. Reruns only encode texts not seen before.
 
 `sentence-transformers` is imported lazily so the rest of the package works
-without torch installed.
+without torch installed. A pickled embedder keeps only its settings, so a
+saved scorer stays small and loads the encoder again by name. `copy.copy` and
+`copy.deepcopy` go through the same path, so a copy starts with an empty cache.
 """
 
 from __future__ import annotations
@@ -52,6 +54,14 @@ class SentenceTransformerEmbedder:
             with np.load(self.cache_path) as data:
                 self._cache = dict(zip(data["keys"].tolist(), data["vectors"]))
             log.info("Loaded %d cached embeddings from %s", len(self._cache), self.cache_path)
+
+    def __getstate__(self) -> dict:
+        # Pickling (for example a fitted EmbeddingScorer in a joblib bundle) keeps
+        # only the settings. The encoder reloads by name on first use, and the
+        # restored copy never writes a cache file in the caller's directory.
+        state = self.__dict__.copy()
+        state.update(_model=None, _cache={}, cache_path=None)
+        return state
 
     @property
     def model(self):

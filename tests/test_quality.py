@@ -207,3 +207,21 @@ def test_embedder_cache_round_trip(tmp_path):
     reloaded = SentenceTransformerEmbedder("fake/model", cache_dir=tmp_path)
     assert set(reloaded._cache) == {text_key("a"), text_key("b")}
     np.testing.assert_array_equal(reloaded.embed(["b"]), first[1:2])  # no model needed
+
+
+def test_pickled_embedder_keeps_settings_but_not_the_model_or_cache(tmp_path):
+    # A fitted EmbeddingScorer goes into a joblib bundle for the pipeline. The
+    # bundle should hold the model name, not the loaded encoder or cached vectors,
+    # and loading it should never write a cache file next to the caller.
+    import pickle
+
+    emb = SentenceTransformerEmbedder("fake/model", cache_dir=tmp_path, batch_size=8)
+    emb._model = type("M", (), {"encode": lambda self, texts, **kw: np.ones((len(texts), 3))})()
+    emb.embed(["a", "b"])
+
+    restored = pickle.loads(pickle.dumps(emb))
+    assert (restored.model_name, restored.batch_size) == ("fake/model", 8)
+    assert restored._model is None
+    assert restored._cache == {}
+    assert restored.cache_path is None
+    assert len(emb._cache) == 2  # the original object is unchanged
