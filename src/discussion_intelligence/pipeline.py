@@ -225,7 +225,12 @@ def analyze(
     for point in points:
         assignments = {topics.get(uid) for uid in point.evidence_ids}
         cluster = next(iter(assignments)) if len(assignments) == 1 else None
-        heading = f"Topic cluster {cluster}" if cluster is not None else "Discussion excerpts"
+        if cluster is None:
+            heading = "Discussion excerpts"
+        elif cluster.isdigit():
+            heading = f"Topic cluster {cluster}"
+        else:
+            heading = f"Topic: {cluster}"
         grouped.setdefault(heading, []).append(point)
 
     def labeled(label):

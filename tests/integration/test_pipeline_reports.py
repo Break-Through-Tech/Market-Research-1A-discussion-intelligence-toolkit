@@ -150,7 +150,7 @@ def test_partial_topic_assignments_preserve_ungrouped_evidence(conversation):
             return {"reddit:t1_storage": "storage"}
 
     report = analyze(conversation, clusterer=Clusterer())
-    assert {s.heading for s in report.sections} == {"Discussion excerpts", "Topic cluster storage"}
+    assert {s.heading for s in report.sections} == {"Discussion excerpts", "Topic: storage"}
     assert len([p for s in report.sections for p in s.points]) == 3
 
 
