@@ -1,0 +1,560 @@
+{
+  "plan_sha256": "f5fe0120445d20d623bed7ec00fb438cbd8081e3d35006d49dcaa3611f867319",
+  "source_sha256": "0836737dc7c6c4c4d834c9d6d410e5dcd717cd92758ad2066d19b2c014029b09",
+  "annotation_status": "agent-drafted relevance proposals; independent human ratings pending",
+  "human_judgments_completed": 0,
+  "human_usefulness": null,
+  "human_redundancy": null,
+  "provisioning_status": {},
+  "report_component_states": {
+    "package-launch": {
+      "discourse": {
+        "state": "unavailable",
+        "detail": "No fitted classifier supplied."
+      },
+      "quality": {
+        "state": "available",
+        "detail": "Injected conversation-level P(civil)."
+      },
+      "clustering": {
+        "state": "available",
+        "detail": "Injected clusterer assigned 21/21 utterances."
+      },
+      "embeddings": {
+        "state": "available",
+        "detail": "Injected TextEmbedder; cosine retrieval."
+      },
+      "synthesis": {
+        "state": "available",
+        "detail": "Deterministic extractive fallback; no LLM required."
+      },
+      "retrieval": {
+        "state": "available",
+        "detail": "embeddings cosine; 5 selected excerpts."
+      }
+    },
+    "package-discovery": {
+      "discourse": {
+        "state": "unavailable",
+        "detail": "No fitted classifier supplied."
+      },
+      "quality": {
+        "state": "available",
+        "detail": "Injected conversation-level P(civil)."
+      },
+      "clustering": {
+        "state": "available",
+        "detail": "Injected clusterer assigned 21/21 utterances."
+      },
+      "embeddings": {
+        "state": "available",
+        "detail": "Injected TextEmbedder; cosine retrieval."
+      },
+      "synthesis": {
+        "state": "available",
+        "detail": "Deterministic extractive fallback; no LLM required."
+      },
+      "retrieval": {
+        "state": "available",
+        "detail": "embeddings cosine; 5 selected excerpts."
+      }
+    },
+    "package-no-gpu": {
+      "discourse": {
+        "state": "unavailable",
+        "detail": "No fitted classifier supplied."
+      },
+      "quality": {
+        "state": "available",
+        "detail": "Injected conversation-level P(civil)."
+      },
+      "clustering": {
+        "state": "available",
+        "detail": "Injected clusterer assigned 21/21 utterances."
+      },
+      "embeddings": {
+        "state": "available",
+        "detail": "Injected TextEmbedder; cosine retrieval."
+      },
+      "synthesis": {
+        "state": "available",
+        "detail": "Deterministic extractive fallback; no LLM required."
+      },
+      "retrieval": {
+        "state": "available",
+        "detail": "embeddings cosine; 5 selected excerpts."
+      }
+    },
+    "cpu-compatibility": {
+      "discourse": {
+        "state": "unavailable",
+        "detail": "No fitted classifier supplied."
+      },
+      "quality": {
+        "state": "available",
+        "detail": "Injected conversation-level P(civil)."
+      },
+      "clustering": {
+        "state": "available",
+        "detail": "Injected clusterer assigned 11/11 utterances."
+      },
+      "embeddings": {
+        "state": "available",
+        "detail": "Injected TextEmbedder; cosine retrieval."
+      },
+      "synthesis": {
+        "state": "available",
+        "detail": "Deterministic extractive fallback; no LLM required."
+      },
+      "retrieval": {
+        "state": "available",
+        "detail": "embeddings cosine; 5 selected excerpts."
+      }
+    },
+    "gpu-alternative": {
+      "discourse": {
+        "state": "unavailable",
+        "detail": "No fitted classifier supplied."
+      },
+      "quality": {
+        "state": "available",
+        "detail": "Injected conversation-level P(civil)."
+      },
+      "clustering": {
+        "state": "available",
+        "detail": "Injected clusterer assigned 11/11 utterances."
+      },
+      "embeddings": {
+        "state": "available",
+        "detail": "Injected TextEmbedder; cosine retrieval."
+      },
+      "synthesis": {
+        "state": "available",
+        "detail": "Deterministic extractive fallback; no LLM required."
+      },
+      "retrieval": {
+        "state": "available",
+        "detail": "embeddings cosine; 5 selected excerpts."
+      }
+    },
+    "hardware-no-linux": {
+      "discourse": {
+        "state": "unavailable",
+        "detail": "No fitted classifier supplied."
+      },
+      "quality": {
+        "state": "available",
+        "detail": "Injected conversation-level P(civil)."
+      },
+      "clustering": {
+        "state": "available",
+        "detail": "Injected clusterer assigned 11/11 utterances."
+      },
+      "embeddings": {
+        "state": "available",
+        "detail": "Injected TextEmbedder; cosine retrieval."
+      },
+      "synthesis": {
+        "state": "available",
+        "detail": "Deterministic extractive fallback; no LLM required."
+      },
+      "retrieval": {
+        "state": "available",
+        "detail": "embeddings cosine; 5 selected excerpts."
+      }
+    }
+  },
+  "backends": [
+    {
+      "retriever": "EvidenceIndex/tfidf",
+      "metrics": {
+        "1": {
+          "macro_recall": 0.875,
+          "no_answer_abstention_rate": 0.0
+        },
+        "3": {
+          "macro_recall": 0.875,
+          "no_answer_abstention_rate": 0.0
+        },
+        "5": {
+          "macro_recall": 0.875,
+          "no_answer_abstention_rate": 0.0
+        }
+      },
+      "cases": [
+        {
+          "id": "package-launch",
+          "relevant_ids": [
+            "reddit:t1_lkeqyqq",
+            "reddit:t1_lkf406s"
+          ],
+          "returned_ids": [
+            "reddit:t1_lkeqyqq",
+            "reddit:t1_lkkn05z",
+            "reddit:t1_lkieq0w",
+            "reddit:t1_lkeyqwv",
+            "reddit:t1_lkihehp"
+          ],
+          "recall_at_k": {
+            "1": 0.5,
+            "3": 0.5,
+            "5": 0.5
+          },
+          "abstained_at_k": {
+            "1": false,
+            "3": false,
+            "5": false
+          }
+        },
+        {
+          "id": "package-discovery",
+          "relevant_ids": [
+            "reddit:t1_lkeyqwv"
+          ],
+          "returned_ids": [
+            "reddit:t1_lkeyqwv",
+            "reddit:t1_lkil7t1",
+            "reddit:t3_1f3m4r7",
+            "reddit:t1_lkhv0g0",
+            "reddit:t1_lkieq0w"
+          ],
+          "recall_at_k": {
+            "1": 1.0,
+            "3": 1.0,
+            "5": 1.0
+          },
+          "abstained_at_k": {
+            "1": false,
+            "3": false,
+            "5": false
+          }
+        },
+        {
+          "id": "package-no-gpu",
+          "relevant_ids": [],
+          "returned_ids": [
+            "reddit:t1_lkkn05z",
+            "reddit:t1_lkil7t1",
+            "reddit:t1_lkjv5th",
+            "reddit:t1_lkka1ss",
+            "reddit:t1_lkf406s"
+          ],
+          "recall_at_k": {
+            "1": null,
+            "3": null,
+            "5": null
+          },
+          "abstained_at_k": {
+            "1": false,
+            "3": false,
+            "5": false
+          }
+        },
+        {
+          "id": "cpu-compatibility",
+          "relevant_ids": [
+            "reddit:t1_lkf6gr9"
+          ],
+          "returned_ids": [
+            "reddit:t1_lkf6gr9",
+            "reddit:t1_lkf6vmp",
+            "reddit:t3_1f3ocko",
+            "reddit:t1_lkfdzze",
+            "reddit:t1_lkfbs4p"
+          ],
+          "recall_at_k": {
+            "1": 1.0,
+            "3": 1.0,
+            "5": 1.0
+          },
+          "abstained_at_k": {
+            "1": false,
+            "3": false,
+            "5": false
+          }
+        },
+        {
+          "id": "gpu-alternative",
+          "relevant_ids": [
+            "reddit:t1_lkfb4r9"
+          ],
+          "returned_ids": [
+            "reddit:t1_lkfb4r9",
+            "reddit:t1_lkf6loc",
+            "reddit:t1_lkf9d2y",
+            "reddit:t1_lkfddqq",
+            "reddit:t1_lkfbs4p"
+          ],
+          "recall_at_k": {
+            "1": 1.0,
+            "3": 1.0,
+            "5": 1.0
+          },
+          "abstained_at_k": {
+            "1": false,
+            "3": false,
+            "5": false
+          }
+        },
+        {
+          "id": "hardware-no-linux",
+          "relevant_ids": [],
+          "returned_ids": [
+            "reddit:t1_lkf6loc",
+            "reddit:t1_lkf6vmp",
+            "reddit:t1_lkfb4r9",
+            "reddit:t1_lkf64aj",
+            "reddit:t1_lkfddqq"
+          ],
+          "recall_at_k": {
+            "1": null,
+            "3": null,
+            "5": null
+          },
+          "abstained_at_k": {
+            "1": false,
+            "3": false,
+            "5": false
+          }
+        }
+      ]
+    },
+    {
+      "retriever": "Gia TextEmbedder/cosine",
+      "metrics": {
+        "1": {
+          "macro_recall": 0.5,
+          "no_answer_abstention_rate": 0.0
+        },
+        "3": {
+          "macro_recall": 0.5,
+          "no_answer_abstention_rate": 0.0
+        },
+        "5": {
+          "macro_recall": 0.75,
+          "no_answer_abstention_rate": 0.0
+        }
+      },
+      "cases": [
+        {
+          "id": "package-launch",
+          "relevant_ids": [
+            "reddit:t1_lkeqyqq",
+            "reddit:t1_lkf406s"
+          ],
+          "returned_ids": [
+            "reddit:t1_lkhv0g0",
+            "reddit:t1_lkkn05z",
+            "reddit:t1_lkka1ss",
+            "reddit:t1_lkieq0w",
+            "reddit:t1_lkgv0qd"
+          ],
+          "recall_at_k": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 0.0
+          },
+          "abstained_at_k": {
+            "1": false,
+            "3": false,
+            "5": false
+          }
+        },
+        {
+          "id": "package-discovery",
+          "relevant_ids": [
+            "reddit:t1_lkeyqwv"
+          ],
+          "returned_ids": [
+            "reddit:t1_lkhv0g0",
+            "reddit:t1_lkkn05z",
+            "reddit:t3_1f3m4r7",
+            "reddit:t1_lkeyqwv",
+            "reddit:t1_lkka1ss"
+          ],
+          "recall_at_k": {
+            "1": 0.0,
+            "3": 0.0,
+            "5": 1.0
+          },
+          "abstained_at_k": {
+            "1": false,
+            "3": false,
+            "5": false
+          }
+        },
+        {
+          "id": "package-no-gpu",
+          "relevant_ids": [],
+          "returned_ids": [
+            "reddit:t1_lkhtfl1",
+            "reddit:t1_lkil7t1",
+            "reddit:t3_1f3m4r7",
+            "reddit:t1_lkgv0qd",
+            "reddit:t1_lkki9m6"
+          ],
+          "recall_at_k": {
+            "1": null,
+            "3": null,
+            "5": null
+          },
+          "abstained_at_k": {
+            "1": false,
+            "3": false,
+            "5": false
+          }
+        },
+        {
+          "id": "cpu-compatibility",
+          "relevant_ids": [
+            "reddit:t1_lkf6gr9"
+          ],
+          "returned_ids": [
+            "reddit:t1_lkf6gr9",
+            "reddit:t1_lkf6vmp",
+            "reddit:t1_lkf9d2y",
+            "reddit:t3_1f3ocko",
+            "reddit:t1_lkfb4r9"
+          ],
+          "recall_at_k": {
+            "1": 1.0,
+            "3": 1.0,
+            "5": 1.0
+          },
+          "abstained_at_k": {
+            "1": false,
+            "3": false,
+            "5": false
+          }
+        },
+        {
+          "id": "gpu-alternative",
+          "relevant_ids": [
+            "reddit:t1_lkfb4r9"
+          ],
+          "returned_ids": [
+            "reddit:t1_lkfb4r9",
+            "reddit:t1_lkfbs4p",
+            "reddit:t1_lkfddqq",
+            "reddit:t1_lkfdzze",
+            "reddit:t1_lkf9d2y"
+          ],
+          "recall_at_k": {
+            "1": 1.0,
+            "3": 1.0,
+            "5": 1.0
+          },
+          "abstained_at_k": {
+            "1": false,
+            "3": false,
+            "5": false
+          }
+        },
+        {
+          "id": "hardware-no-linux",
+          "relevant_ids": [],
+          "returned_ids": [
+            "reddit:t3_1f3ocko",
+            "reddit:t1_lkf6loc",
+            "reddit:t1_lkf9d2y",
+            "reddit:t1_lkf6gr9",
+            "reddit:t1_lkfb4r9"
+          ],
+          "recall_at_k": {
+            "1": null,
+            "3": null,
+            "5": null
+          },
+          "abstained_at_k": {
+            "1": false,
+            "3": false,
+            "5": false
+          }
+        }
+      ]
+    }
+  ],
+  "automated_report_checks": [
+    {
+      "conversation_id": "reddit:t3_1f3m4r7",
+      "evidence_checked": 21,
+      "unique_claims": 5,
+      "citations_checked": 5,
+      "source_and_quote_errors": [],
+      "all_source_checks_passed": true,
+      "main_body_quote_blocks": 5,
+      "exact_repeated_quote_blocks": 0,
+      "human_usefulness": null,
+      "human_semantic_redundancy": null,
+      "scope": "Automated identity/substring/exact-duplicate checks; not truth, semantic support or human usefulness."
+    },
+    {
+      "conversation_id": "reddit:t3_1f3m4r7",
+      "evidence_checked": 21,
+      "unique_claims": 5,
+      "citations_checked": 5,
+      "source_and_quote_errors": [],
+      "all_source_checks_passed": true,
+      "main_body_quote_blocks": 5,
+      "exact_repeated_quote_blocks": 0,
+      "human_usefulness": null,
+      "human_semantic_redundancy": null,
+      "scope": "Automated identity/substring/exact-duplicate checks; not truth, semantic support or human usefulness."
+    },
+    {
+      "conversation_id": "reddit:t3_1f3m4r7",
+      "evidence_checked": 21,
+      "unique_claims": 5,
+      "citations_checked": 5,
+      "source_and_quote_errors": [],
+      "all_source_checks_passed": true,
+      "main_body_quote_blocks": 5,
+      "exact_repeated_quote_blocks": 0,
+      "human_usefulness": null,
+      "human_semantic_redundancy": null,
+      "scope": "Automated identity/substring/exact-duplicate checks; not truth, semantic support or human usefulness."
+    },
+    {
+      "conversation_id": "reddit:t3_1f3ocko",
+      "evidence_checked": 11,
+      "unique_claims": 5,
+      "citations_checked": 5,
+      "source_and_quote_errors": [],
+      "all_source_checks_passed": true,
+      "main_body_quote_blocks": 5,
+      "exact_repeated_quote_blocks": 0,
+      "human_usefulness": null,
+      "human_semantic_redundancy": null,
+      "scope": "Automated identity/substring/exact-duplicate checks; not truth, semantic support or human usefulness."
+    },
+    {
+      "conversation_id": "reddit:t3_1f3ocko",
+      "evidence_checked": 11,
+      "unique_claims": 5,
+      "citations_checked": 5,
+      "source_and_quote_errors": [],
+      "all_source_checks_passed": true,
+      "main_body_quote_blocks": 5,
+      "exact_repeated_quote_blocks": 0,
+      "human_usefulness": null,
+      "human_semantic_redundancy": null,
+      "scope": "Automated identity/substring/exact-duplicate checks; not truth, semantic support or human usefulness."
+    },
+    {
+      "conversation_id": "reddit:t3_1f3ocko",
+      "evidence_checked": 11,
+      "unique_claims": 5,
+      "citations_checked": 5,
+      "source_and_quote_errors": [],
+      "all_source_checks_passed": true,
+      "main_body_quote_blocks": 5,
+      "exact_repeated_quote_blocks": 0,
+      "human_usefulness": null,
+      "human_semantic_redundancy": null,
+      "scope": "Automated identity/substring/exact-duplicate checks; not truth, semantic support or human usefulness."
+    }
+  ],
+  "evaluation_script_sha256": "1332e1321647443f040791f682fdb492072ee2cfbd34725b59722ff23f4002e6",
+  "model_manifest_sha256": "720db9a85880d2ecf7701f3e04439ea4dc250a111302d8cb9f5536cd3a43b7b0",
+  "interpretation": "Preliminary source-inspected agent relevance proposals; human semantic relevance, usefulness and redundancy remain unrated. No raw discussion data or author handles included."
+}

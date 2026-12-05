@@ -8,6 +8,8 @@ December 5 update: local raw Reddit JSON/JSONL exports and optional single-threa
 
 ## Quickstart
 
+For the unified demonstration, see the [workflow and model manifest guide](docs/final-demo.md), [unseen evaluation pilot](docs/unseen-evaluation.md), [human evaluation worksheet](docs/human-evaluation-worksheet.md), [validation record](docs/unified-demo-validation.md), and [final readiness matrix](docs/final-delivery-readiness.md). `uv run --offline python examples/final_demo.py` runs the default workflow without models or an API key. Optional models and providers use the same installed CLI; fitting stays in a separate preparation script. Ingestion PR #34 is merged; this separate demonstration change reuses contributor models.
+
 Use Python 3.11 or later and [uv](https://docs.astral.sh/uv/). From a clone:
 
 ```bash

@@ -1,0 +1,79 @@
+{
+  "name": "Two unseen-thread retrieval pilot",
+  "scope": "Two new archived discussions; four positive and two no-answer cases. Not an independently human-annotated benchmark.",
+  "curation_note": "Agent-drafted, source-inspected proposals frozen before either backend ranking. Humans must independently review relevance, citation meaning, usefulness and redundancy; their fields remain blank. No post-ranking query or gold-set tuning.",
+  "source_sha256": "0836737dc7c6c4c4d834c9d6d410e5dcd717cd92758ad2066d19b2c014029b09",
+  "cases": [
+    {
+      "id": "package-launch",
+      "conversation_id": "reddit:t3_1f3m4r7",
+      "query": "How should the project be launched as a package?",
+      "rationale": "Previously unseen discussion; source-inspected question frozen before retrieval.",
+      "relevant": [
+        {
+          "id": "reddit:t1_lkeqyqq",
+          "quote": "you need to run it ..as a package, using \"-m\".",
+          "rationale": "Agent source-inspected proposal, frozen before inspecting rankings; pending independent human review."
+        },
+        {
+          "id": "reddit:t1_lkf406s",
+          "quote": "from the top-level directory you would run `python -m project`.",
+          "rationale": "Agent source-inspected proposal, frozen before inspecting rankings; pending independent human review."
+        }
+      ]
+    },
+    {
+      "id": "package-discovery",
+      "conversation_id": "reddit:t3_1f3m4r7",
+      "query": "How can the package parent folder be made discoverable?",
+      "rationale": "Previously unseen discussion; source-inspected question frozen before retrieval.",
+      "relevant": [
+        {
+          "id": "reddit:t1_lkeyqwv",
+          "quote": "The parent folder of this folder should be in sys.path.",
+          "rationale": "Agent source-inspected proposal, frozen before inspecting rankings; pending independent human review."
+        }
+      ]
+    },
+    {
+      "id": "package-no-gpu",
+      "conversation_id": "reddit:t3_1f3m4r7",
+      "query": "What GPU power supply wattage is recommended?",
+      "rationale": "Previously unseen discussion; source-inspected question frozen before retrieval.",
+      "relevant": []
+    },
+    {
+      "id": "cpu-compatibility",
+      "conversation_id": "reddit:t3_1f3ocko",
+      "query": "Does the 7800X3D require a new motherboard and memory?",
+      "rationale": "Previously unseen discussion; source-inspected question frozen before retrieval.",
+      "relevant": [
+        {
+          "id": "reddit:t1_lkf6gr9",
+          "quote": "7800X3D only works with newer AM5 boards, and DDR5.",
+          "rationale": "Agent source-inspected proposal, frozen before inspecting rankings; pending independent human review."
+        }
+      ]
+    },
+    {
+      "id": "gpu-alternative",
+      "conversation_id": "reddit:t3_1f3ocko",
+      "query": "Which cheaper graphics cards are recommended instead of 7600XT?",
+      "rationale": "Previously unseen discussion; source-inspected question frozen before retrieval.",
+      "relevant": [
+        {
+          "id": "reddit:t1_lkfb4r9",
+          "quote": "6700XT/6750XT is cheaper and faster than a 7600XT",
+          "rationale": "Agent source-inspected proposal, frozen before inspecting rankings; pending independent human review."
+        }
+      ]
+    },
+    {
+      "id": "hardware-no-linux",
+      "conversation_id": "reddit:t3_1f3ocko",
+      "query": "What Linux kernel configuration is required?",
+      "rationale": "Previously unseen discussion; source-inspected question frozen before retrieval.",
+      "relevant": []
+    }
+  ]
+}
