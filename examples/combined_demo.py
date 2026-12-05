@@ -42,10 +42,14 @@ def main():
     if model.n_features_in_ != metadata["embedding_dimensions"]:
         raise ValueError("Embedding dimension mismatch")
 
+    names_path = folder / "topic_names.json"
+    topic_names = json.loads(names_path.read_text()) if names_path.exists() else None
+
     clusterer = SemanticTopicClusterer(
         encoder,
         model,
         normalize_embeddings=metadata["normalize_embeddings"],
+        topic_names=topic_names,
     )
 
     provider = create_gemini_provider() if args.gemini else None

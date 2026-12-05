@@ -136,7 +136,7 @@ class InsightReport(ReportModel):
 
         if self.topic_assignments:
             sizes = Counter(self.topic_assignments.values())
-            themes = {f"Topic cluster {cluster}": cluster for cluster in sizes}
+            themes = {(f"Topic cluster {c}" if c.isdigit() else f"Topic: {c}"): c for c in sizes}
             lines.extend(["## Themes", ""])
             for section in self.sections:
                 heading = _escape(section.heading)
