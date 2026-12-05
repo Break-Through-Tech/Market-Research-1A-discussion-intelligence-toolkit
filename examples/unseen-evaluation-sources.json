@@ -1,0 +1,23 @@
+{
+  "source_archive": "Arctic Shift; archived snapshot, completeness not guaranteed",
+  "export_recipe": "fetch_single_thread(id, limit=1000); json.dumps(thread, sort_keys=True, ensure_ascii=False) + newline, in listed order",
+  "source_sha256": "0836737dc7c6c4c4d834c9d6d410e5dcd717cd92758ad2066d19b2c014029b09",
+  "discussion_count": 2,
+  "sources": [
+    {
+      "submission_id": "1f3m4r7",
+      "url": "https://www.reddit.com/r/learnpython/comments/1f3m4r7/about_to_give_up_on_relative_importsorganizing_my/",
+      "utterances": 21,
+      "maximum_depth": 5,
+      "structural_repairs": 0
+    },
+    {
+      "submission_id": "1f3ocko",
+      "url": "https://www.reddit.com/r/buildapc/comments/1f3ocko/lmk_if_this_processor_works_with_my_motherboard/",
+      "utterances": 11,
+      "maximum_depth": 9,
+      "structural_repairs": 0
+    }
+  ],
+  "selection": "Two new technical discussions outside the three previously used demonstration discussions; no ranking inspection before the frozen plan."
+}
