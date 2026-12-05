@@ -8,10 +8,9 @@ from pathlib import Path
 import joblib
 from sentence_transformers import SentenceTransformer
 
-from artifacts.schema import Conversation
 from discussion_intelligence import analyze
+from discussion_intelligence.ingestion import add_input_arguments, conversations_from_args
 from discussion_intelligence.llm_synthesis import create_gemini_provider
-from discussion_intelligence.sample import load_reference_conversations
 from discussion_intelligence.topic_clustering import SemanticTopicClusterer
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,15 +18,17 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--input",
-        type=Path,
-        default=ROOT / "data/coarse-discourse-reference-sample.jsonl",
-    )
-    parser.add_argument("--canonical", action="store_true")
+    add_input_arguments(parser, required=False)
     parser.add_argument("--query")
     parser.add_argument("--gemini", action="store_true")
     args = parser.parse_args()
+
+    try:
+        conversations = conversations_from_args(
+            args, default_input=ROOT / "data/coarse-discourse-reference-sample.jsonl"
+        )
+    except (OSError, ValueError, TypeError) as exc:
+        parser.error(str(exc))
 
     folder = ROOT / "artifacts/topic_clustering/semantic/models"
     metadata = json.loads((folder / "model_metadata.json").read_text())
@@ -49,12 +50,6 @@ def main():
     )
 
     provider = create_gemini_provider() if args.gemini else None
-
-    conversations = (
-        [Conversation.model_validate_json(args.input.read_text())]
-        if args.canonical
-        else load_reference_conversations(args.input)
-    )
 
     if not conversations:
         raise ValueError("No conversations found")

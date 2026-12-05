@@ -4,6 +4,8 @@ Turn a threaded conversation into a structured report whose discussion points ci
 
 The November integration provides an installable Python package, deterministic TF-IDF retrieval, extractive synthesis, JSON/Markdown reports, and an offline demo. Trained discourse, civility, embedding, and clustering models are optional injected components. The default demo requires no API key, model download, or full training corpus.
 
+December 5 update: local raw Reddit JSON/JSONL exports and optional single-thread Arctic Shift retrieval now feed the same pipeline. See the [input guide](docs/reddit-ingestion.md), [current technical audit and owner plan](docs/final-readiness-audit.md), and [reproduced validation](docs/reddit-ingestion-validation.md). Earlier November audit documents are historical snapshots. PR #33 integrated Aisha's providers and Franceli's fitted clusterer; Gia's #22 and #32 have since merged into main and are included in the latest ingestion validation.
+
 ## Quickstart
 
 Use Python 3.11 or later and [uv](https://docs.astral.sh/uv/). From a clone:
@@ -36,6 +38,20 @@ uv run --offline pytest -q
 The input is two small source-derived Reddit conversations. Its labels are reference annotations, not model predictions. Missing timestamps use the existing dataset normalizer's flagged epoch sentinel; report evidence dates are `null`. Missing authors use an explicitly flagged shared placeholder. The adapter preserves reply relationships and records any orphan repair.
 
 See the committed [Markdown example](examples/buildapc-report.md), [JSON example](examples/buildapc-report.json), and [integration handoff](docs/ROHAN_INTEGRATION_HANDOFF.md).
+
+Analyze a previously unseen discussion exported by [Sonia's scraper](utils/reddit_scraper.py):
+
+```bash
+uv run --offline discussion-intelligence --input /path/to/threads.jsonl \
+  --input-format reddit --conversation-index 0 --format json --output /tmp/reddit-report.json
+uv run --offline discussion-intelligence --input /path/to/threads.jsonl \
+  --input-format reddit --conversation-index 0 --format markdown --output /tmp/reddit-report.md
+
+# Explicit network opt-in; archive access and completeness are not guaranteed.
+uv run --offline discussion-intelligence --reddit 'https://redd.it/1f613uc' --format markdown
+```
+
+`--offline` controls uv's dependency resolution; `--reddit` still makes archive requests. Local `--input` analysis needs no network. Input format defaults to automatic detection; existing reference commands and `--canonical` continue to work. Raw ingestion and direct retrieval use core dependencies only; the `reddit` extra is needed for the separate parquet connector.
 
 Run both real reference threads through validation, retrieval and grounded JSON/Markdown reporting:
 
@@ -89,7 +105,7 @@ flowchart TD
 | Discourse models | Aisha's baselines and Franceli's context experiments exist; production fitted artifacts are not shipped |
 | Discourse inference integration | Working text and target/parent adapters for caller-supplied fitted objects |
 | Quality model | Gia's CGA-CMV civility scorers in `utils/quality/` ([write-up](docs/quality-scoring.md)); conversation-level **P(civil)** adapter available; no fitted bundle committed yet |
-| Topic clustering | Franceli's [issue #17](https://github.com/Break-Through-Tech/Market-Research-1A-discussion-intelligence-toolkit/issues/17); injected assignment interface available |
+| Topic clustering | Franceli's fitted 16-cluster MiniLM model and adapter are integrated via #33; numeric IDs still need interpretable names |
 | Retrieval | Working deterministic TF-IDF/cosine; optional `embed(texts)` backend compatible with `TextEmbedder` |
 | Report generation | Working extractive fallback, strict citation validation, JSON and Markdown |
 | Injected synthesis | Quotation selection only; unknown citations, unretrieved evidence, and non-extractive claims trigger fallback |
@@ -161,7 +177,7 @@ The report layout decided in #26 is described in [docs/report-format.md](docs/re
 
 The wheel discovers regular packages only under the toolkit, `artifacts`, and `utils` namespaces. This includes future owner subpackages such as `utils.quality` when their reviewed code lands, without importing or copying that code into this branch. Raw corpora, checkpoints, exploration files, and caches are excluded. The CLI accepts an explicit input path; reference data is available in the repository/source distribution, not embedded in the wheel.
 
-See [current integration readiness and owner handoffs](docs/INTEGRATION_READINESS.md). Compatibility tests for PR #22/#29 are explicit skips when the owner's modules are absent; they execute against those actual modules when present. Aisha's mocked client validates integration without a live API call. Successful synthetic/interface tests do not mean production models or a live LLM were evaluated.
+See the [December audit and owner handoffs](docs/final-readiness-audit.md). Gia's integrated scorer now passes the owner compatibility test; the earlier missing-module skip is resolved. A separate actual-corpus run reproduced MiniLM civility scoring, export/reload and explicit embedding retrieval on an unseen discussion. Aisha's integrated factories are tested with mocked clients; these tests do not establish live API success. Franceli's fitted clusterer also ran on reference and unseen discussions; availability does not establish topic quality.
 
 ## Team and attribution
 
