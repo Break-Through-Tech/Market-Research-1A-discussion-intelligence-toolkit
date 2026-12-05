@@ -88,7 +88,7 @@ flowchart TD
 | Modeling datasets and leakage checks | Existing Gia Khanh contribution; [dataset contracts](docs/modeling-datasets.md) |
 | Discourse models | Aisha's baselines and Franceli's context experiments exist; production fitted artifacts are not shipped |
 | Discourse inference integration | Working text and target/parent adapters for caller-supplied fitted objects |
-| Quality model | Gia's [PR #22](https://github.com/Break-Through-Tech/Market-Research-1A-discussion-intelligence-toolkit/pull/22) remains separate; conversation-level **P(civil)** adapter available |
+| Quality model | Gia's CGA-CMV civility scorers in `utils/quality/` ([write-up](docs/quality-scoring.md)); conversation-level **P(civil)** adapter available; no fitted bundle committed yet |
 | Topic clustering | Franceli's [issue #17](https://github.com/Break-Through-Tech/Market-Research-1A-discussion-intelligence-toolkit/issues/17); injected assignment interface available |
 | Retrieval | Working deterministic TF-IDF/cosine; optional `embed(texts)` backend compatible with `TextEmbedder` |
 | Report generation | Working extractive fallback, strict citation validation, JSON and Markdown |
@@ -126,7 +126,7 @@ uv sync --locked --extra reddit      # pandas, pyarrow, requests for reference i
 uv sync --locked --extra corpora     # ConvoKit corpus download/loading
 ```
 
-Installing an extra does not select or download a model. Supply an already loaded embedder to `EvidenceIndex` or `analyze`. When PR #22 is approved and merged, its `SentenceTransformerEmbedder.embed(texts)` can be injected directly. This branch includes no code copied from that PR.
+Installing an extra does not select or download a model. Supply an already loaded embedder to `EvidenceIndex` or `analyze`. `utils.quality.embeddings.SentenceTransformerEmbedder` implements `embed(texts)` and can be injected directly.
 
 ## Evaluation and review demos
 
@@ -169,7 +169,7 @@ See [current integration readiness and owner handoffs](docs/INTEGRATION_READINES
 |---|---|
 | Aisha Mouss | Majority-class and TF-IDF + Logistic Regression baselines (`b2624bf`); exact-quotation LLM provider in PR #29 |
 | Franceli Gonzalez | Baseline integration, context-aware discourse classifier and evaluation, dataset cleaning/EDA; clustering issue #17 |
-| Gia Khanh (Gin-CS) | Modeling-data preparation, deterministic splits/leakage checks; quality and embedding work in unmerged PR #22 |
+| Gia Khanh (Gin-CS) | Modeling-data preparation, deterministic splits/leakage checks; CGA-CMV quality scoring and embedding comparison (`utils/quality/`) |
 | Sonia Tyburczy | Arctic Shift Reddit scraper (`02531f1`) |
 | Rohan Verma (rverma44-sudo) | November integration implementation prepared by the coding agent on Rohan's branch for his review; no personal-authorship claim |
 
@@ -187,7 +187,7 @@ uv build
 
 CI runs lint, tests, the reference demo, and package builds on Python 3.11–3.13. Dependency installation needs network access; the tests and demo do not. No large dataset or model download is part of CI.
 
-The starter `CgaCmvLoader` now follows a linear reply chain, excludes the final outcome before taking the context limit, and hashes a shared pair key when available. This intentionally changes leaky short-thread examples and some hash split assignments. Malformed chains raise instead of guessing an outcome. It does not replace Gia's official-split benchmark loader or reproduce PR #22's metrics.
+The starter `CgaCmvLoader` now follows a linear reply chain, excludes the final outcome before taking the context limit, and hashes a shared pair key when available. This intentionally changes leaky short-thread examples and some hash split assignments. Malformed chains raise instead of guessing an outcome. For the official-split quality benchmark, use `utils.quality.cga_cmv.load_quality_dataset`.
 
 The CGA-CMV quality target, context rules, pair-preserving splits and results are documented in [`docs/quality-scoring.md`](docs/quality-scoring.md). On the official test split (1,364 threads), test ROC-AUC is 0.559 for a length-only baseline, 0.611 for TF-IDF, 0.647 for all-MiniLM-L6-v2 and 0.664 for all-mpnet-base-v2 embeddings, each with logistic regression.
 

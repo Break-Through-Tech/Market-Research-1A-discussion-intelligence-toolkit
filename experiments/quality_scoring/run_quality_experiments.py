@@ -1,9 +1,8 @@
 """
 Quality scoring experiments on CGA-CMV (issue #16).
 
-    uv run --no-project --with pydantic --with scikit-learn --with scipy \
-        --with sentence-transformers \
-        python -m experiments.quality_scoring.run_quality_experiments
+    uv sync --locked --extra corpora --extra embeddings
+    uv run python -m experiments.quality_scoring.run_quality_experiments
 
 Steps:
 

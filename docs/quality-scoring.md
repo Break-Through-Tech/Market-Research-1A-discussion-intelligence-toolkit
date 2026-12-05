@@ -12,9 +12,9 @@ Issue #16 ("9. Prototype quality scoring and embeddings"): choose a supported qu
 | Coarse Discourse discourse acts | per comment | Already the classifier's target (#15). Acts such as `negative_reaction` are a behavior, not a quality judgment. |
 | **CGA-CMV moderator removal** | **per conversation, human decision** | **Chosen.** A moderator decided a comment broke CMV's civility rules. It comes with matched pairs that control for topic, balanced labels and an official split. It is the corpus the project brief recommends for quality modeling. |
 
-**Definition.** For each conversation, the quality score is `P(civil | comments so far)` in [0, 1], the same range as `Utterance.quality_score` in the schema. Civil means no comment was later removed by moderators. Higher means the discussion is more likely to stay civil.
+**Definition.** For each conversation, the quality score is `P(civil | comments so far)` in [0, 1]. Civil means no comment was later removed by moderators. Higher means the discussion is more likely to stay civil.
 
-This is a *conversation-level civility forecast*, not an argument-strength score. It answers "is this thread heading somewhere bad?", which is useful for ranking and flagging threads in a report. It does not say whether an individual argument is convincing.
+This is a *conversation-level civility forecast*, not an argument-strength score. It answers "is this thread heading somewhere bad?", which is useful for ranking and flagging threads in a report. It does not say whether an individual argument is convincing. For that reason the pipeline stores it as the report's conversation-level civility estimate (`conversation_quality`), not in the per-comment `Utterance.quality_score` field, which is meant for argument quality.
 
 ## Data
 
@@ -37,7 +37,7 @@ Source: `conversations-gone-awry-cmv-corpus` (6,842 conversations, 42,964 uttera
 
 **Leakage demo.** Leaving the final comment in raises TF-IDF's test AUC from 0.611 to 0.648, which is about as much as switching from TF-IDF to embeddings. Without that rule, a model would look better while partly reading the moderator's target.
 
-The starter `artifacts.corpora.CgaCmvLoader` uses the first 4 utterances and labels them with `has_removed_comment`. For conversations with 4 or fewer utterances (1,111 of the 3,421 derailed ones), that window includes the removed comment. This module does not change the starter loader. Use `utils.quality.cga_cmv.load_quality_dataset` for quality work instead.
+The starter `artifacts.corpora.CgaCmvLoader` used to take the first 4 utterances, so for conversations with 4 or fewer utterances (1,111 of the 3,421 derailed ones) its window included the removed comment. PR #23 fixed that: it now drops the final comment before taking the window and groups matched pairs in its hash split. Its split is still not the official one, so use `utils.quality.cga_cmv.load_quality_dataset` to reproduce the numbers here.
 
 ### Splits and leakage checks
 
@@ -142,9 +142,33 @@ Random retrieval would give about 0.0007 at k=1. Both models clearly capture top
 
 ## Recommendation
 
-1. **Prototype quality scorer:** `EmbeddingScorer` with `all-mpnet-base-v2` and C = 3e-4, writing `P(civil)` to the conversation's utterances as `quality_score` (conversation-level for now).
-2. **If compute is tight** (Colab CPU, large threads), use MiniLM. It is about 0.017 AUC behind on test, within the confidence interval, and half the dimensions.
+1. **Prototype quality scorer:** `EmbeddingScorer` with `all-mpnet-base-v2` and C = 3e-4, connected to the pipeline as a conversation-level civility estimate (see [Using the scorer in the pipeline](#using-the-scorer-in-the-pipeline)).
+2. **If compute is tight** (Colab CPU, large threads), use MiniLM. It is about 0.017 AUC behind on test, within the confidence interval, and half the dimensions. Franceli's topic clustering (PR #30) also uses `all-MiniLM-L6-v2`, so MiniLM would let both components share one encoder.
 3. **Shared embeddings.** The same cached per-comment embeddings can feed topic clustering and retrieval, so the pipeline only encodes each comment once.
+
+## Using the scorer in the pipeline
+
+`analyze()` accepts a fitted scorer through `ConversationCivilityAdapter`, and the CLI loads one from a trusted joblib bundle under the `civility_model` key. The adapter passes all observed comments of a thread to `predict` as one conversation and stores the result as the report's `conversation_quality` (scope `conversation`). The per-comment `argument_quality_score` stays empty. The contract is described in [`docs/integration-contracts.md`](integration-contracts.md).
+
+```python
+import joblib
+
+from utils.quality.cga_cmv import load_quality_dataset
+from utils.quality.embeddings import SentenceTransformerEmbedder
+from utils.quality.scorers import EmbeddingScorer
+
+data = load_quality_dataset()
+scorer = EmbeddingScorer(SentenceTransformerEmbedder("sentence-transformers/all-mpnet-base-v2"), C=3e-4)
+scorer.fit(data.comments("train"), data.civil("train"))
+joblib.dump({"civility_model": scorer, "civility_model_name": "CGA-CMV all-mpnet-base-v2 + LR"}, "civility.joblib")
+```
+
+```bash
+uv run --extra embeddings discussion-intelligence --input data/coarse-discourse-reference-sample.jsonl \
+    --trusted-bundle civility.joblib --format markdown
+```
+
+A pickled `SentenceTransformerEmbedder` keeps only its settings (model name, batch size, device), not the loaded encoder or the cached vectors, so the bundle stays small (about 45 KB for the MPNet scorer above) and the encoder loads again by name on first use. The machine running the CLI needs the `embeddings` extra and the model downloaded once. Joblib files can run code when loaded, so only load bundles you trust. No fitted bundle is committed yet.
 
 ## Limitations
 
@@ -158,12 +182,13 @@ Random retrieval would give about 0.0007 at k=1. Both models clearly capture top
 ## Reproducing
 
 ```bash
+uv sync --locked --extra corpora --extra embeddings
+
 # 1. Download the corpus once (about 50 MB zipped, 390 MB unzipped)
-uv run --with convokit python -c "from convokit import download; print(download('conversations-gone-awry-cmv-corpus'))"
+uv run python -c "from convokit import download; print(download('conversations-gone-awry-cmv-corpus'))"
 
 # 2. Run every experiment (about 6 minutes the first time on an M-series laptop, under 1 minute with cached embeddings)
-uv run --no-project --with pydantic --with scikit-learn --with scipy --with sentence-transformers \
-    python -m experiments.quality_scoring.run_quality_experiments
+uv run python -m experiments.quality_scoring.run_quality_experiments
 
 # 3. Use in code
 from utils.quality.cga_cmv import load_quality_dataset
@@ -176,12 +201,12 @@ scorer.fit(data.comments("train"), data.civil("train"))
 scores = scorer.predict(data.comments("test"))   # P(civil) per conversation
 ```
 
-Pass `--models sentence-transformers/all-MiniLM-L6-v2` to skip MPNet. Logistic regression is deterministic and the split is fixed by the corpus, so reruns give the same numbers on the same library versions. The JSON results record Python, platform and package versions.
+Pass `--models sentence-transformers/all-MiniLM-L6-v2` to skip MPNet. Logistic regression is deterministic and the split is fixed by the corpus, so reruns give the same numbers on the same library versions. The JSON results record Python, platform and package versions. If the download stops with `CERTIFICATE_VERIFY_FAILED` (common with the python.org installer on macOS), prefix the command with `SSL_CERT_FILE=$(uv run python -m certifi)`.
 
 ## Tests
 
 ```bash
-uv run --no-project --with pydantic --with scikit-learn --with scipy --with pytest pytest tests -q
+uv run pytest tests/test_quality.py -q
 ```
 
 `tests/test_quality.py` uses a small synthetic corpus and a fake embedder, so it needs no download or model. It covers:
@@ -197,3 +222,4 @@ uv run --no-project --with pydantic --with scikit-learn --with scipy --with pyte
 - metric values on known inputs
 - pair-level bootstrap
 - the embedding cache round trip
+- a pickled embedder keeping its settings but not the encoder or cached vectors
