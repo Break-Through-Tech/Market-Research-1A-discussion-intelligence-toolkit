@@ -151,6 +151,10 @@ def main(argv=None):
             "artifact": {"path": model_file.name, "sha256": sha256(model_file)},
             "metadata": {"path": metadata_file.name, "sha256": sha256(metadata_file)},
         }
+        names_file = args.clustering_dir / "topic_names.json"
+        if names_file.exists():
+            shutil.copy2(names_file, args.output_dir / names_file.name)
+            cluster["topic_names"] = {"path": names_file.name, "sha256": sha256(names_file)}
         if args.clustering_encoder_dir:
             cluster["encoder"] = encoder_record(
                 args.clustering_encoder_dir,

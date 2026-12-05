@@ -9,6 +9,7 @@ prune experiments
 recursive-include tests *.py
 recursive-include docs *.md
 recursive-include examples *.py *.md *.json
+include scripts/export_discourse_classifier.py scripts/name_topics.py
 include data/coarse-discourse-reference-sample.jsonl
 global-exclude .DS_Store *.pyc
 exclude leagueoflegends_data.csv subreddit_conversation_counts.txt subreddits_small_sample.txt

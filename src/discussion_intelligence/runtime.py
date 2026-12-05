@@ -61,6 +61,7 @@ class Clustering(ManifestModel):
     artifact: Artifact
     metadata: Artifact
     encoder: Encoder | None = None
+    topic_names: Artifact | None = None
 
 
 class ModelManifest(ManifestModel):
@@ -203,7 +204,14 @@ def prepare_runtime(
                         raise version_error
                     spec = manifest.clustering
                     model_path = _artifact(root, spec.artifact)
-                    metadata = json.loads(_artifact(root, spec.metadata).read_text())
+                    metadata = json.loads(
+                        _artifact(root, spec.metadata).read_text(encoding="utf-8")
+                    )
+                    topic_names = (
+                        json.loads(_artifact(root, spec.topic_names).read_text(encoding="utf-8"))
+                        if spec.topic_names
+                        else None
+                    )
                     if not isinstance(metadata.get("normalize_embeddings"), bool):
                         raise ValueError("Clustering normalization metadata must be boolean")
                     if spec.encoder:
@@ -232,6 +240,7 @@ def prepare_runtime(
                         cluster_encoder.model,
                         model,
                         normalize_embeddings=metadata["normalize_embeddings"],
+                        topic_names=topic_names,
                     )
                 except Exception as exc:
                     result.unavailable(("clustering",), exc)

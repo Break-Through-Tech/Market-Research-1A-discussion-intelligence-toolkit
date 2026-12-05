@@ -1,6 +1,6 @@
 # Unified final demonstration
 
-This work is isolated on `rohan/unified-final-demo`, reconciled with main at `aebc214573777956939b61b91fdfdb938ffec9b8` after ingestion PR #34 was merged on December 5, 2026. Existing owner models, adapters, report rendering and synthesis implementations are reused.
+The unified workflow was merged in #35 at `3752b2396de63115cf95994091c823b4ca748592`, after ingestion #34. The subsequent [#36 contributor integration](final-contributor-integration.md) is isolated on `rohan/final-contributor-integration` and remains subject to Franceli's approval. Existing owner models, adapters, report rendering and synthesis implementations are reused.
 
 ## Civility model decision for Gia
 
@@ -98,7 +98,7 @@ HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 uv run --no-sync --offline \
   --output-dir "$DEMO_ROOT/trained-run"
 ```
 
-The same options work on the installed CLI and with `--reddit URL_OR_ID`. Manifest entries opt into civility and clustering; `--retrieval semantic` explicitly uses Gia's embedder. `--retrieval tfidf` forces the original retrieval path. Without an explicit retrieval option, legacy supplied bundle embedder behavior is preserved, otherwise TF-IDF is used. A civility-only legacy bundle does not automatically enable semantic retrieval. Current clustering returns numeric IDs; Franceli's readable-topic implementation is awaited.
+The same options work on the installed CLI and with `--reddit URL_OR_ID`. Manifest entries opt into civility and clustering; `--retrieval semantic` explicitly uses Gia's embedder. `--retrieval tfidf` forces the original retrieval path. Without an explicit retrieval option, legacy supplied bundle embedder behavior is preserved, otherwise TF-IDF is used. A civility-only legacy bundle does not automatically enable semantic retrieval. Optional `clustering.topic_names` supplies a checksummed JSON mapping to Franceli's readable-topic adapter; omitting it preserves numeric IDs. See [the separate #36 integration record](final-contributor-integration.md) for approval status, actual classifier execution and draft-name limitations.
 
 Only pass **trusted** manifests/artifacts. Pickle/joblib can execute code; a correct checksum is an identity check, not proof of a trustworthy author. Manifests are bounded to 1 MiB. Artifact paths must remain inside the model directory. Hashes and versions are checked before deserialization; encoder inventory/configuration/safetensors are verified before use. Manifest mode discards any embedded retrieval encoder in favor of the verified local encoder. No model is downloaded implicitly by the manifest path. Required local encoder files must already exist. Legacy `--trusted-bundle` remains compatible and retains its original trust/dependency behavior.
 
@@ -116,6 +116,6 @@ uv run --no-sync discussion-intelligence --input /path/to/export.jsonl \
 
 `--llm openai` also reuses Aisha's existing factory; `--llm-model` optionally overrides the factory's model name. Default synthesis is extractive. Only mocked provider integration was tested here; Aisha owns live Gemini validation. Accepted output still follows the existing exact-quotation contract, not free-form abstraction. No credentials are stored in the run receipt or artifact manifest.
 
-Franceli can supply existing bundle keys `context_model`, `target_vectorizer`, `parent_vectorizer` or `discourse_model`. No new classifier is implemented here. A named-topic `topic_clusterer` implementing the existing `assign()` protocol can be supplied in the bundle with the numeric `clustering` entry omitted. Owner source/modules, versions and trusted artifact hashes must accompany published exports. Those hooks accept contributions once released without inventing labels or theme names now.
+Franceli supplies existing bundle keys `context_model`, `target_vectorizer`, `parent_vectorizer`; the existing alternative `discourse_model` remains supported. Her fitted objects can share the trusted bundle with Gia's civility objects; [the integration recipe](final-contributor-integration.md#reproduce-from-the-combined-source-checkout) preserves both implementations and provenance. A named-topic `topic_clusterer` implementing the existing `assign()` protocol can also be supplied in the bundle with the `clustering` entry omitted. Owner source/modules, versions and trusted artifact hashes must accompany exports. No new classifier, model rewrite or invented topic name is introduced here.
 
 See [unseen evaluation design/results](unseen-evaluation.md), [human evaluation worksheet](human-evaluation-worksheet.md), [#34 review](pr34-merge-review.md), [validation](unified-demo-validation.md), and [final readiness matrix](final-delivery-readiness.md).

@@ -95,7 +95,94 @@ def test_full_configuration_reuses_owner_protocols(manifest):
         report.components[k].state == "available" for k in ("quality", "clustering", "embeddings")
     )
     assert report.conversation_quality.value == 0.5  # Explicitly synthetic fit.
+    assert set(report.topic_assignments.values()) == {"0"}
     assert audit_report(load_conversations(SAMPLE)[0], report)["all_source_checks_passed"]
+
+
+def add_discourse_and_names(path, data):
+    from types import SimpleNamespace
+
+    from scripts.export_discourse_classifier import fit_bundle
+
+    train = [
+        SimpleNamespace(text="which drive should I buy", label="question", metadata={}),
+        SimpleNamespace(
+            text="buy the solid state drive",
+            label="answer",
+            metadata={"parent_text": "which drive should I buy"},
+        ),
+    ] * 3
+    bundle = path.parent / "bundle.joblib"
+    objects = joblib.load(bundle)
+    objects.update(fit_bundle(train))
+    joblib.dump(objects, bundle)
+    data["bundle"]["sha256"] = sha256(bundle)
+    names = path.parent / "names.json"
+    names.write_text(
+        json.dumps({str(i): f"Matériel informatique {i}" for i in range(16)}, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    data["clustering"]["topic_names"] = {"path": names.name, "sha256": sha256(names)}
+    path.write_text(json.dumps(data))
+
+
+def test_combined_owner_bundle_and_names_use_existing_adapters(manifest):
+    path, data = manifest
+    add_discourse_and_names(path, data)
+    runtime = prepare_runtime(trusted_models=path, retrieval="semantic")
+    classifier = runtime.components["classifier"]
+    assert classifier.model.n_features_in_ == (
+        len(classifier.target_vectorizer.vocabulary_)
+        + len(classifier.parent_vectorizer.vocabulary_)
+    )
+    conversation = load_conversations(SAMPLE)[0]
+    report = runtime.apply(analyze(conversation, **runtime.components))
+    assert not runtime.statuses
+    assert all(e.discourse_act in {"question", "answer"} for e in report.evidence.values())
+    assert report.components["quality"].state == "available"
+    assert set(report.topic_assignments.values()) == {"Matériel informatique 0"}
+    assert "Theme Matériel informatique 0" in report.to_markdown()
+    assert audit_report(conversation, report)["all_source_checks_passed"]
+
+
+@pytest.mark.parametrize("case", ["missing", "tamper", "incomplete", "outside"])
+def test_invalid_topic_names_fail_clustering_but_preserve_other_components(manifest, case):
+    path, data = manifest
+    add_discourse_and_names(path, data)
+    names = path.parent / "names.json"
+    if case == "missing":
+        names.unlink()
+    elif case == "tamper":
+        names.write_text("{}")
+    elif case == "incomplete":
+        names.write_text('{"0":"only one cluster"}')
+        data["clustering"]["topic_names"]["sha256"] = sha256(names)
+    else:
+        data["clustering"]["topic_names"]["path"] = "../names.json"
+    path.write_text(json.dumps(data))
+    runtime = prepare_runtime(trusted_models=path, retrieval="semantic")
+    report = runtime.apply(analyze(load_conversations(SAMPLE)[0], **runtime.components))
+    assert report.components["clustering"].state in {"failed", "unavailable"}
+    assert report.components["quality"].state == report.components["discourse"].state == "available"
+    assert report.components["retrieval"].state == "available"
+    assert not report.topic_assignments
+
+
+@pytest.mark.parametrize("missing", ["target_vectorizer", "parent_vectorizer"])
+def test_incomplete_context_bundle_falls_back_clearly(manifest, missing):
+    path, data = manifest
+    add_discourse_and_names(path, data)
+    bundle = path.parent / "bundle.joblib"
+    objects = joblib.load(bundle)
+    del objects[missing]
+    joblib.dump(objects, bundle)
+    data["bundle"]["sha256"] = sha256(bundle)
+    path.write_text(json.dumps(data))
+    runtime = prepare_runtime(trusted_models=path)
+    report = runtime.apply(analyze(load_conversations(SAMPLE)[0], **runtime.components))
+    assert report.components["discourse"].state == "failed"
+    assert "requires context_model" in report.components["discourse"].detail
+    assert report.summary and report.to_markdown()
 
 
 def test_output_directory_receipt_and_preservation(tmp_path, manifest):

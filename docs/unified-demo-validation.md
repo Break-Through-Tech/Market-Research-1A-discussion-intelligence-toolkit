@@ -1,5 +1,7 @@
 # Unified workflow validation — December 5, 2026
 
+This record describes the unified-only preparation/publication snapshot. #35 was subsequently merged; [the contributor-integration record](final-contributor-integration.md) supersedes its unavailable-discourse/numeric-theme observations and records the later full-component run, metric discrepancy and changed quotation repetition counts.
+
 Worktree branch `rohan/unified-final-demo` was prepared separately from PR #34, then fast-forwarded to main merge commit `aebc214573777956939b61b91fdfdb938ffec9b8`. Under the user's later conditional authorization, #34 was merged with its reviewed head unchanged and green CI. No issue or redundant PR was closed. The unified change targets main directly. [The separate #34 review](pr34-merge-review.md) records the merge conditions and remaining boundaries.
 
 ## Changes
