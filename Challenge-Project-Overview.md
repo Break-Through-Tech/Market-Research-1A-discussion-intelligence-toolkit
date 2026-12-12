@@ -1,8 +1,10 @@
 # Discussion Intelligence Toolkit
 
+> Original Fall 2026 challenge brief. See the [project README](README.md) for delivered features and evaluation results.
+
 - **Challenge Sponsor:** Independent doctoral research project
-- **Challenge Advisor:** Tom Mathews, Doctoral Student, tom.mathews@nyu.edu
-- **AI Studio Coach:** Ayush Amberkar, ayush.amberkar@breakthroughtech.org
+- **Challenge Advisor:** Tom Mathews, Doctoral Student
+- **AI Studio Coach:** Ayush Amberkar
 - **Industry:** Applied Artificial Intelligence and Data Science
 - **Program:** Break Through Tech AI Studio - Fall 2026
 
@@ -189,7 +191,7 @@ The resources below are enough to start productively without overloading the fir
 ## 🤝 How We'll Work Together
 
 **Check-ins:** During our biweekly 45-minute AI Studio Lab Section meeting block (2nd and 4th week of every month)  
-**Communication:** Discord (Break Through Tech workspace) or Email: tom.mathews@nyu.edu  
+**Communication:** Discord (Break Through Tech workspace) or email.<br>
 **Response time:** Within 48 hours on weekdays
 
 **Recommended Tools**
