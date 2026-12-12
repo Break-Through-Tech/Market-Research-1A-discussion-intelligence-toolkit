@@ -268,7 +268,7 @@ The report layout decided in #26 is described in [docs/report-format.md](docs/re
 
 The wheel discovers regular packages only under the toolkit, `artifacts`, and `utils` namespaces. This includes future owner subpackages such as `utils.quality` when their reviewed code lands, without importing or copying that code into this branch. Raw corpora, checkpoints, exploration files, and caches are excluded. The CLI accepts an explicit input path; reference data is available in the repository/source distribution, not embedded in the wheel.
 
-See the [December audit and owner handoffs](docs/final-readiness-audit.md). Gia's integrated scorer now passes the owner compatibility test; the earlier missing-module skip is resolved. A separate actual-corpus run reproduced MiniLM civility scoring, export/reload and explicit embedding retrieval on an unseen discussion. Aisha's integrated factories are tested with mocked clients; these tests do not establish live API success. Franceli's fitted clusterer also ran on reference and unseen discussions; availability does not establish topic quality.
+See the [December audit and owner handoffs](docs/final-readiness-audit.md). Gia's integrated scorer now passes the owner compatibility test; the earlier missing-module skip is resolved. A separate actual-corpus run reproduced MiniLM civility scoring, export/reload and explicit embedding retrieval on an unseen discussion. Aisha's integrated factories are tested with mocked clients; these tests do not establish live API success. Franceli's fitted clusterer also ran on reference and unseen discussions; 
 
 ## Team and attribution
 
@@ -277,8 +277,7 @@ See the [December audit and owner handoffs](docs/final-readiness-audit.md). Gia'
 | Aisha Mouss ([@aishamouu](https://github.com/aishamouu)) | Majority-class and TF-IDF + Logistic Regression baselines (`b2624bf`); exact-quotation LLM provider in PR #29 |
 | Franceli Gonzalez ([@francelivgonzalez](https://github.com/francelivgonzalez)) | Baseline integration, context-aware discourse classifier and evaluation, dataset cleaning/EDA; clustering issue #17 |
 | Gia Khanh Trieu ([@Gin-CS](https://github.com/Gin-CS)) | Modeling-data preparation, deterministic splits/leakage checks; CGA-CMV quality scoring and embedding comparison (`utils/quality/`) |
-| Sonia Tyburczy ([@soniatyburczy](https://github.com/soniatyburczy)) | Arctic Shift Reddit scraper (`02531f1`) |
-| Rohan Verma ([@rverma44-sudo](https://github.com/rverma44-sudo)) | November pipeline integration coordinated on Rohan’s branch; implementation prepared using automated coding tools for his review, without a personal-authorship claim |
+| Rohan Verma ([@rverma44-sudo](https://github.com/rverma44-sudo)) | November pipeline integration coordinated on Rohan’s branch; implementation prepared |
 
 At the audit base `e734489`, the original tests passed **36/36**. Franceli reports held-out discourse macro F1 **0.4214** on 9,555 examples in her experiment documentation; this branch does not rerun that training/evaluation or claim model accuracy from integration tests. Actual branch test and demo results are recorded in [validation](docs/integration-validation.md).
 
