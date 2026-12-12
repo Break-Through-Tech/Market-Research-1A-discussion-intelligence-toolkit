@@ -1,10 +1,99 @@
-# Discussion Intelligence Toolkit
+# Discussion Intelligence Toolkit | NYU-Advised Research Project
 
-Turn a threaded conversation into a structured report whose discussion points cite the original utterances. This is the Break Through Tech AI Studio Fall 2026 team project.
+Turn a threaded conversation into a structured report whose discussion points cite the original utterances. This is the Break Through Tech Fall 2026 team project.
 
 The November integration provides an installable Python package, deterministic TF-IDF retrieval, extractive synthesis, JSON/Markdown reports, and an offline demo. Trained discourse, civility, embedding, and clustering models are optional injected components. The default demo requires no API key, model download, or full training corpus.
 
 December 5 update: local raw Reddit JSON/JSONL exports and optional single-thread Arctic Shift retrieval now feed the same pipeline. See the [input guide](docs/reddit-ingestion.md), [current technical audit and owner plan](docs/final-readiness-audit.md), and [reproduced validation](docs/reddit-ingestion-validation.md). Earlier November audit documents are historical snapshots. PR #33 integrated Aisha's providers and Franceli's fitted clusterer; Gia's #22 and #32 have since merged into main and are included in the latest ingestion validation.
+
+## Project overview and motivation
+
+Developed by the Market Research 1A team during the Fall 2026 Break Through Tech program, with NYU challenge advisor Tom Mathews, the toolkit addresses the difficulty of extracting useful insights from large, asynchronous discussions. Its goal is to preserve conversational structure, identify relevant evidence, and generate reports whose discussion points can be traced back to original utterances.
+
+For market researchers, product teams, and community analysts, this approach can reduce the manual effort of reviewing long discussion threads and help surface recurring themes, questions, and disagreements. Evidence-linked reporting supports reviewability rather than treating automatically generated summaries as verified facts. The current system is a research prototype, not a validated production decision-making tool.
+
+## Project highlights
+
+- Built an installable Python toolkit with a CLI and Python API, offline evidence retrieval, and structured JSON and Markdown reporting.
+- Explored 115,827 utterances from 9,483 conversations and constructed a separate, standardized 98,305-example classification dataset with conversation-level splits and leakage checks.
+- Developed a context-aware discourse classifier achieving 0.4214 macro F1 and 56.04% accuracy on 9,555 held-out examples.
+- Evaluated TF-IDF and semantic topic clustering using silhouette scores, NPMI coherence, and sampled review; integrated a fitted 16-cluster MiniLM model.
+- Integrated raw Reddit ingestion, optional fitted-model adapters, and evidence-grounded extractive reporting with explicit fallback and validation behavior.
+
+## Data exploration and preprocessing
+
+The primary discourse dataset is the [ConvoKit Reddit Coarse Discourse Corpus](https://convokit.cornell.edu/documentation/reddit-coarse-discourse.html). The original exploratory snapshot contained 115,827 utterances across 9,483 conversations with ten discourse labels. The canonical schema represents each conversation as a tree of utterances with source IDs, speaker IDs, parent links, text, and available metadata. The separate quality-scoring experiments use the CGA-CMV corpus, with a conversation-level civility outcome and official test split of 1,364 threads; see [quality scoring](docs/quality-scoring.md).
+
+The initial cleaning workflow excluded missing majority labels, empty text, and deleted or removed content, retaining 100,277 utterances. A later standardized modeling pipeline also excludes the `other` label and normalizes label names, yielding 98,305 examples for nine-class classification. These are separate processing checkpoints, not two interchangeable corpus totals. Splits are grouped by conversation to reduce leakage between related comments.
+
+| Modeling split | Examples | Purpose |
+|---|---:|---|
+| Training | 79,010 | Fit features and classifiers |
+| Development | 9,740 | Model selection and error analysis |
+| Held-out test | 9,555 | Final evaluation after selection |
+| Total | 98,305 | Nine-class modeling dataset |
+
+![Exploratory class distribution after initial cleaning](docs/figures/eda_class_distribution.png)
+
+**Figure 1.** The initial cleaned dataset is imbalanced: answers account for roughly 40% of utterances, while announcements account for roughly 1.4%. This motivated macro F1, class-weight experiments, and per-class error analysis rather than relying on accuracy alone.
+
+![Dataset preparation and record counts](docs/figures/eda_dataset_counts.png)
+
+**Figure 2.** The initial cleaning retained approximately 86.6% of the raw exploratory utterances. The separate nine-class modeling pipeline retained 98,305 examples. The totals refer to documented preparation checkpoints, not a claim that the second pipeline is a direct row-by-row continuation of the first.
+
+See the [dataset documentation](data/README.md), [modeling dataset contracts](docs/modeling-datasets.md), and `users/franceli/dataset_finalization/` for the cleaning and exploratory analysis.
+
+## Model development and method selection
+
+- **Discourse classification:** A majority-class predictor provides a simple reference for class imbalance. TF-IDF with logistic regression is an inexpensive, reproducible supervised baseline. A separate parent-comment TF-IDF feature block adds conversational context; development-set ablations test whether that context contributes useful signal. The selected configuration is evaluated on the untouched test split.
+- **Topic clustering:** TF-IDF offers an interpretable lexical baseline; MiniLM sentence embeddings provide a semantic representation of related utterances. Clustering experiments compare candidate values of K and use silhouette, normalized pointwise mutual information (NPMI), and sampled review to distinguish geometric separation from human interpretability. The fitted 16-cluster MiniLM model remains experimental.
+- **Civility scoring:** Logistic regression over length, TF-IDF, and sentence embeddings compares simple and richer representations on the official CGA-CMV split. ROC-AUC measures ranking discrimination, not calibration or per-utterance argument quality.
+- **Evidence retrieval and reporting:** Deterministic TF-IDF/cosine retrieval is the offline default, with optional embedding retrieval. Extractive synthesis and citation validation prioritize traceability and reduce unsupported claims. Optional provider output must satisfy the same quotation policy or the pipeline falls back to extractive reporting.
+
+Training and fitting take place outside the inference pipeline. The installed toolkit can accept trusted, already-fitted components without retraining. See the architecture and integration contracts below.
+
+## Results and key findings
+
+### Discourse classification
+
+| Experiment | Evaluation split | Macro F1 | Accuracy |
+|---|---|---:|---:|
+| Standardized TF-IDF/logistic regression baseline | Development | 0.3018 | 52.42% |
+| Text-only ablation | Development | 0.3590 | — |
+| Target and parent-context model | Development | 0.4183 | — |
+| Selected context model | Held-out test (9,555) | 0.4214 | 56.04% |
+
+The parent-context ablation increased development macro F1 by 0.0593 over the text-only configuration. The final held-out result is reported separately; the integration tests do not rerun model training. See `experiments/franceli/` for the evaluation scripts and documentation.
+
+### Topic clustering (Issue #17)
+
+| Method | Selected K | Recorded silhouette | Mean NPMI | Heuristically flagged topics |
+|---|---:|---:|---:|---:|
+| TF-IDF | 8 | 0.00642 | 0.19646 | 6/8 |
+| Semantic MiniLM | 16 | 0.03370 | 0.17056 | 14/16 |
+
+The recorded experiments used 12,000 utterances. Semantic embeddings had a higher recorded silhouette but lower mean NPMI; low absolute silhouette scores and review flags indicate that meaningful topic naming is still challenging. The feature spaces may differ, so silhouette comparisons are descriptive rather than proof of superiority. Review flags are heuristics, not measured error rates. See [PR #30](https://github.com/Break-Through-Tech/Market-Research-1A-discussion-intelligence-toolkit/pull/30) for the clustering evaluation contribution.
+
+### Conversation-level civility scoring
+
+| Representation (logistic regression) | Official test ROC-AUC |
+|---|---:|
+| Length-only baseline | 0.559 |
+| TF-IDF | 0.611 |
+| all-MiniLM-L6-v2 | 0.647 |
+| all-mpnet-base-v2 | 0.664 |
+
+The official CGA-CMV test split contains 1,364 threads. Richer embeddings improved the observed ranking metric, but these results do not establish generalization to arbitrary Reddit conversations. See [quality-scoring results](docs/quality-scoring.md).
+
+### End-to-end evaluation
+
+The default workflow generates evidence-linked Markdown and JSON reports from two reference discussions, with offline execution and explicit status reporting. The [retrieval evaluation](docs/retrieval-evaluation.md) contains a ten-query pilot, not an independently annotated generalization benchmark. The [unseen evaluation pilot](docs/unseen-evaluation.md) and [validation record](docs/unified-demo-validation.md) document additional integration checks and limitations.
+
+## Discussion, reflection, and next steps
+
+The project showed the value of preserving reply context, separating training from inference, and validating citations before returning reports. Class imbalance and overlapping discourse categories limited classifier performance. Adding parent context improved development macro F1, but the held-out result leaves substantial room for improvement. Topic clustering illustrated the difference between numerical separation and interpretable themes; the low silhouette values and coherence tradeoffs motivate further evaluation rather than confident topic labels. Exact-quotation reporting improves traceability but does not establish factual correctness, coverage, or human-rated usefulness.
+
+Future work should prioritize independently annotated held-out retrieval queries and report evaluation (recall@k, coverage, citation usefulness), human-reviewed cluster naming and alternative clustering approaches, versioned fitted model artifacts with reproducible loading, and broader testing on new discussion sources. Any live LLM integration should be evaluated separately from mock-client tests and remain subject to the evidence-validation policy.
 
 ## Quickstart
 
@@ -148,7 +237,7 @@ Installing an extra does not select or download a model. Supply an already loade
 
 ## Evaluation and review demos
 
-The [curated retrieval evaluation](docs/retrieval-evaluation.md) measures the existing retriever on 10 source-inspected queries from the two reference threads. Its judgments are agent-drafted proposals for Franceli to review, **not an independently annotated held-out benchmark**. The committed [results](examples/retrieval-evaluation.json) retain both successful retrieval and known failures.
+The [curated retrieval evaluation](docs/retrieval-evaluation.md) measures the existing retriever on 10 source-inspected queries from the two reference threads. Its judgments are tool-generated draft proposals pending Franceli’s review, **not an independently annotated held-out benchmark**. The committed [results](examples/retrieval-evaluation.json) retain both successful retrieval and known failures.
 
 ```bash
 uv run --offline python examples/evaluate_retrieval.py
@@ -185,11 +274,11 @@ See the [December audit and owner handoffs](docs/final-readiness-audit.md). Gia'
 
 | Contributor | Verifiable repository contribution |
 |---|---|
-| Aisha Mouss | Majority-class and TF-IDF + Logistic Regression baselines (`b2624bf`); exact-quotation LLM provider in PR #29 |
-| Franceli Gonzalez | Baseline integration, context-aware discourse classifier and evaluation, dataset cleaning/EDA; clustering issue #17 |
-| Gia Khanh (Gin-CS) | Modeling-data preparation, deterministic splits/leakage checks; CGA-CMV quality scoring and embedding comparison (`utils/quality/`) |
-| Sonia Tyburczy | Arctic Shift Reddit scraper (`02531f1`) |
-| Rohan Verma (rverma44-sudo) | November integration implementation prepared by the coding agent on Rohan's branch for his review; no personal-authorship claim |
+| Aisha Mouss ([@aishamouu](https://github.com/aishamouu)) | Majority-class and TF-IDF + Logistic Regression baselines (`b2624bf`); exact-quotation LLM provider in PR #29 |
+| Franceli Gonzalez ([@francelivgonzalez](https://github.com/francelivgonzalez)) | Baseline integration, context-aware discourse classifier and evaluation, dataset cleaning/EDA; clustering issue #17 |
+| Gia Khanh Trieu ([@Gin-CS](https://github.com/Gin-CS)) | Modeling-data preparation, deterministic splits/leakage checks; CGA-CMV quality scoring and embedding comparison (`utils/quality/`) |
+| Sonia Tyburczy ([@soniatyburczy](https://github.com/soniatyburczy)) | Arctic Shift Reddit scraper (`02531f1`) |
+| Rohan Verma ([@rverma44-sudo](https://github.com/rverma44-sudo)) | November pipeline integration coordinated on Rohan’s branch; implementation prepared using automated coding tools for his review, without a personal-authorship claim |
 
 At the audit base `e734489`, the original tests passed **36/36**. Franceli reports held-out discourse macro F1 **0.4214** on 9,555 examples in her experiment documentation; this branch does not rerun that training/evaluation or claim model accuracy from integration tests. Actual branch test and demo results are recorded in [validation](docs/integration-validation.md).
 
@@ -209,13 +298,13 @@ The starter `CgaCmvLoader` now follows a linear reply chain, excludes the final 
 
 The CGA-CMV quality target, context rules, pair-preserving splits and results are documented in [`docs/quality-scoring.md`](docs/quality-scoring.md). On the official test split (1,364 threads), test ROC-AUC is 0.559 for a length-only baseline, 0.611 for TF-IDF, 0.647 for all-MiniLM-L6-v2 and 0.664 for all-mpnet-base-v2 embeddings, each with logistic regression.
 
-Before December, export/version fitted model artifacts, integrate reviewed clustering and quality work, and evaluate retrieval recall@k plus human-reviewed report coverage and citation usefulness on held-out threads. Exact quotations establish source attribution, not factual correctness, completeness, or human-rated summary quality.
+Remaining evaluation priorities include versioning fitted model artifacts and evaluating retrieval recall@k plus human-reviewed report coverage and citation usefulness on held-out threads. Exact quotations establish source attribution, not factual correctness, completeness, or human-rated summary quality.
 
 Read [Challenge-Project-Overview.md](Challenge-Project-Overview.md) for advisor expectations and monthly milestones. Training, dataset, and report changes should remain reviewable through issues and draft PRs.
 
 ## License
 
-License decision pending advisor and program approval. No license is added by this integration.
+License decision pending advisor and program approval. No open-source license has been approved or added. Do not assume permission to redistribute or reuse code or data beyond applicable terms. The team should confirm the licensing decision with the advisor before public release.
 
 ## Combined model demonstration
 
