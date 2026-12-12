@@ -1,250 +1,76 @@
 # Discussion Intelligence Toolkit
 
-Turn a threaded conversation into a structured report whose discussion points cite the original utterances. This is the Break Through Tech AI Studio Fall 2026 team project.
+[![Offline unit tests on main](https://github.com/Break-Through-Tech/Market-Research-1A-discussion-intelligence-toolkit/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Break-Through-Tech/Market-Research-1A-discussion-intelligence-toolkit/actions/workflows/tests.yml)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)](pyproject.toml)
 
-The November integration provides an installable Python package, deterministic TF-IDF retrieval, extractive synthesis, JSON/Markdown reports, and an offline demo. Trained discourse, civility, embedding, and clustering models are optional injected components. The default demo requires no API key, model download, or full training corpus.
+Search a Reddit thread from Python or the command line. Every key point links an exact quotation to its source comment. Read the report in Markdown or inspect the evidence in JSON.
 
-December 5 update: local raw Reddit JSON/JSONL exports and optional single-thread Arctic Shift retrieval now feed the same pipeline. See the [input guide](docs/reddit-ingestion.md), [current technical audit and owner plan](docs/final-readiness-audit.md), and [reproduced validation](docs/reddit-ingestion-validation.md). Earlier November audit documents are historical snapshots. PR #33 integrated Aisha's providers and Franceli's fitted clusterer; Gia's #22 and #32 have since merged into main and are included in the latest ingestion validation.
+**Break Through Tech AI Studio** · Fall 2026 · Presented December 12, 2026
+
+## Example report
+
+A PC builder asks whether a graphics card is worth an extra $100. The offline demo finds a reply about clock speed and shows it in context.
+
+[![Report preview showing the parent question about a $100 price difference and the cited reply comparing two graphics cards](examples/clock-speed/preview.svg)](examples/clock-speed/report.md)
+
+[Read the report](examples/clock-speed/report.md) · [Inspect the JSON](examples/clock-speed/report.json) · [Source data](data/README.md) · [Second example](examples/karma-report.md)
 
 ## Quickstart
 
-For the unified demonstration, see the [workflow and model manifest guide](docs/final-demo.md), [unseen evaluation pilot](docs/unseen-evaluation.md), [human evaluation worksheet](docs/human-evaluation-worksheet.md), [validation record](docs/unified-demo-validation.md), and [final readiness matrix](docs/final-delivery-readiness.md). `uv run --offline python examples/final_demo.py` runs the default workflow without models or an API key. Optional models and providers use the same installed CLI; fitting stays in a separate preparation script. Ingestion PR #34 is merged; this separate demonstration change reuses contributor models.
-
-Use Python 3.11 or later and [uv](https://docs.astral.sh/uv/). From a clone:
+Install [uv](https://docs.astral.sh/uv/). The first sync downloads dependencies. The demo needs no API key, model download or training corpus.
 
 ```bash
 git clone https://github.com/Break-Through-Tech/Market-Research-1A-discussion-intelligence-toolkit.git
 cd Market-Research-1A-discussion-intelligence-toolkit
-uv sync --locked
-uv run discussion-intelligence \
-  --input data/coarse-discourse-reference-sample.jsonl \
-  --query "RAID data drives" --top-k 3 --format markdown
+uv sync --locked --python 3.12
+uv run --offline python examples/final_demo.py --query "higher base clock Sapphire" --top-k 1
 ```
 
-The first installation downloads Python dependencies. Subsequent analysis and tests work offline with the environment installed:
+Open `report.md` in the printed directory. It also contains `report.json`, the normalized thread (`conversation.json`) and a receipt with versions, hashes and component status (`run.json`).
 
-```bash
-uv run --offline python -m discussion_intelligence \
-  --input data/coarse-discourse-reference-sample.jsonl \
-  --query "RAID data drives" --top-k 3 --format json \
-  --output /tmp/buildapc-report.json
+[Use your own export](docs/reddit-ingestion.md) · [Configure optional models](docs/final-demo.md) · [Explore the Python API](docs/integration-contracts.md)
 
-# The second reference conversation; no query selects representative excerpts.
-uv run --offline discussion-intelligence \
-  --input data/coarse-discourse-reference-sample.jsonl \
-  --conversation-index 1 --format markdown
+## Architecture
 
-uv run --offline pytest -q
-```
+1. [Load and validate](src/discussion_intelligence/ingestion.py) Reddit JSON/JSONL exports, reference data or a canonical `Conversation`. The adapter preserves source IDs and flags repaired parent links.
+2. [Rank comments](src/discussion_intelligence/retrieval.py) by TF-IDF cosine similarity to the query, or to the thread centroid if no query is given. Empty, deleted and removed text is excluded.
+3. [Extract quotations](src/discussion_intelligence/pipeline.py) and [check citations](src/discussion_intelligence/reports.py) against whitespace-normalized source text. Markdown includes parent comments. JSON retains all usable evidence.
 
-The input is two small source-derived Reddit conversations. Its labels are reference annotations, not model predictions. Missing timestamps use the existing dataset normalizer's flagged epoch sentinel; report evidence dates are `null`. Missing authors use an explicitly flagged shared placeholder. The adapter preserves reply relationships and records any orphan repair.
+### Optional features and limits
 
-See the committed [Markdown example](examples/buildapc-report.md), [JSON example](examples/buildapc-report.json), and [integration handoff](docs/ROHAN_INTEGRATION_HANDOFF.md).
+- **Experimental models** can add semantic search, numeric topic clusters and conversation-level civility scores. Civility does not measure argument strength. The demo marks missing models as unavailable. It includes no fitted civility or discourse bundle. [PR #36](https://github.com/Break-Through-Tech/Market-Research-1A-discussion-intelligence-toolkit/pull/36) proposes a classifier export and readable topic names.
+- **Network access** requires explicit opt-in for Arctic Shift or [OpenAI and Gemini quotation selection](docs/llm_synthesis.md). Both providers were integrated in [PR #33](https://github.com/Break-Through-Tech/Market-Research-1A-discussion-intelligence-toolkit/pull/33). CI uses mocks. The pipeline falls back to local extraction if a provider returns unsupported text.
 
-Analyze a previously unseen discussion exported by [Sonia's scraper](utils/reddit_scraper.py):
+## Evaluation
 
-```bash
-uv run --offline discussion-intelligence --input /path/to/threads.jsonl \
-  --input-format reddit --conversation-index 0 --format json --output /tmp/reddit-report.json
-uv run --offline discussion-intelligence --input /path/to/threads.jsonl \
-  --input-format reddit --conversation-index 0 --format markdown --output /tmp/reddit-report.md
+| Task | Evaluation set | Result |
+| --- | --- | --- |
+| [TF-IDF retrieval](docs/retrieval-evaluation.md) | 2 reference threads, 8 positive queries | Macro Recall@3 **0.875**. Returned no evidence on **1/2** unanswerable queries. |
+| [Retrieval pilot](docs/unseen-evaluation.md) | 2 unseen threads, 4 positive queries | Macro Recall@3 **0.875** for TF-IDF and **0.500** for MiniLM. Both returned evidence for **2/2** unanswerable queries. |
+| [Discourse classification](experiments/franceli/results/heldout_test_report.txt) | 9,555 held-out Coarse Discourse examples | With parent context, macro F1 **0.4214** and accuracy **0.5604**. |
+| [Topic clustering](docs/topic_clustering_evaluation.md) | 12,000 sampled utterances | MiniLM silhouette **0.03370**. Heuristics flagged **14/16** clusters for review. |
+| [Civility prediction](experiments/quality_scoring/results/quality_results.md) | 1,364 CGA-CMV test conversations | ROC-AUC **0.647** with MiniLM and **0.664** with MPNet. |
 
-# Explicit network opt-in; archive access and completeness are not guaranteed.
-uv run --offline discussion-intelligence --reddit 'https://redd.it/1f613uc' --format markdown
-```
+The [reference rankings](examples/retrieval-evaluation.json) were reproduced for this release. Other rows summarize prior experiments. Both retrieval sets use AI-drafted relevance judgments. [Independent human review](docs/human-evaluation-worksheet.md) is pending.
 
-`--offline` controls uv's dependency resolution; `--reddit` still makes archive requests. Local `--input` analysis needs no network. Input format defaults to automatic detection; existing reference commands and `--canonical` continue to work. Raw ingestion and direct retrieval use core dependencies only; the `reddit` extra is needed for the separate parquet connector.
+TF-IDF misses the reply shown above for `graphics upgrade worth extra cost`. The query shares no terms with the reply.
 
-Run both real reference threads through validation, retrieval and grounded JSON/Markdown reporting:
+## Engineering validation
 
-```bash
-uv run --offline python examples/end_to_end_demo.py
-```
+[CI](.github/workflows/tests.yml) runs scoped Ruff checks, pytest, both offline demos, the CLI and package builds on Python 3.11–3.13. On December 12, **308 tests passed** locally on Python 3.12. [Reproduce the checks](docs/final-demo.md#reproduce-the-engineering-checks).
 
-This creates a fresh temporary directory, prints its location and each component's actual status, and preserves source IDs and citations. The demo uses the documented RAID and karma questions; it is not a generalization benchmark. `--output-dir PATH` requires a new directory and never overwrites existing output. An explicit `--trusted-bundle PATH` reuses the CLI's fitted-owner-model loader; missing models remain unavailable. No API key, training, model download or paid service is needed for the default demo.
+The [six pilot reports](examples/unseen-evaluation-summary.json) passed 96 evidence and 30 citation checks. Matching source text cannot establish factual accuracy, completeness or usefulness.
 
-## Python API
+## Contributors
 
-```python
-from discussion_intelligence import analyze, EvidenceIndex
-from discussion_intelligence.sample import load_reference_conversations
+| Contributor | Work |
+| --- | --- |
+| Aisha Mouss | Majority-class and TF-IDF baselines, OpenAI and Gemini quotation providers |
+| Franceli Gonzalez | Data cleaning and exploration, context-aware discourse classification, topic clustering and evaluation |
+| Gia Khanh Trieu | Dataset splits and leakage checks, civility scorers, embeddings and report renderer |
+| Sonia Tyburczy | Arctic Shift scraper and Reddit thread export format |
+| Rohan Verma | Coordinated integration, packaging, CLI, evidence retrieval, evaluation and demos with AI assistance |
 
-conversation = load_reference_conversations(
-    "data/coarse-discourse-reference-sample.jsonl"
-)[0]
-report = analyze(conversation, query="RAID data drives", top_k=3)
-print(report.to_markdown())
+Tom Mathews provided the [starter schema, connectors and evaluation tools](artifacts/README.md). Codex prepared integration code, tests and documentation, including this README, on Rohan's branches for team review. See the [November handoff](docs/ROHAN_INTEGRATION_HANDOFF.md) and [December validation](docs/unified-demo-validation.md).
 
-hits = EvidenceIndex(conversation).search("student discounts", top_k=2)
-for hit in hits:
-    print(hit.evidence.id, hit.score, hit.evidence.conversation_url)
-```
-
-`analyze()` accepts the existing `artifacts.schema.Conversation`. It validates a deep copy, so caller data and gold labels remain untouched. Nonempty input must be one connected tree with unique canonical IDs and valid speaker references. Empty input produces an empty report; invalid input raises. Empty, deleted, and removed content is excluded from retrieval.
-
-Each substantive discussion point is an exact excerpt of its cited evidence. Reports retain full usable source text, IDs, parents, speaker references, supplied URLs, and available enrichments. Query retrieval returns positive cosine matches, without unrelated padding. Without a query, centroid similarity selects representative excerpts. Ties sort by canonical utterance ID.
-
-## Architecture and current status
-
-```mermaid
-flowchart TD
-    A[Reference adapter or existing connector] --> B[Canonical Conversation]
-    B --> C[Validation and conservative text cleaning]
-    C --> D[Optional fitted discourse classifier]
-    C --> E[Optional conversation civility scorer]
-    C --> F[Optional topic assignments]
-    D --> G[TF-IDF or injected embedding retrieval]
-    E --> G
-    F --> G
-    G --> H[Extractive report with validated citations]
-    H --> I[JSON and Markdown]
-```
-
-| Component | Status |
-|---|---|
-| Canonical schema and reference connectors | Existing advisor scaffolds; schema unchanged |
-| Modeling datasets and leakage checks | Existing Gia Khanh contribution; [dataset contracts](docs/modeling-datasets.md) |
-| Discourse models | Aisha's baselines and Franceli's context experiments exist; production fitted artifacts are not shipped |
-| Discourse inference integration | Working text and target/parent adapters for caller-supplied fitted objects |
-| Quality model | Gia's CGA-CMV civility scorers in `utils/quality/` ([write-up](docs/quality-scoring.md)); conversation-level **P(civil)** adapter available; no fitted bundle committed yet |
-| Topic clustering | Franceli's fitted 16-cluster MiniLM model and adapter are integrated via #33; numeric IDs still need interpretable names |
-| Retrieval | Working deterministic TF-IDF/cosine; optional `embed(texts)` backend compatible with `TextEmbedder` |
-| Report generation | Working extractive fallback, strict citation validation, JSON and Markdown |
-| Injected synthesis | Quotation selection only; unknown citations, unretrieved evidence, and non-extractive claims trigger fallback |
-| LLM synthesis | Aisha's exact-quotation provider is in separate [PR #29](https://github.com/Break-Through-Tech/Market-Research-1A-discussion-intelligence-toolkit/pull/29); the default extractive path requires no API key. Free-form abstraction remains unsupported. |
-
-Component statuses distinguish unavailable models from failed models. The pipeline never creates default labels, quality scores, or embeddings. A conversation civility estimate is stored separately from the canonical per-utterance argument-quality slot. Agreement/disagreement/question excerpts require supplied or predicted discourse labels; these do not establish consensus, targets of disagreement, or unanswered questions. `open_questions` remains empty.
-
-## Connecting fitted models
-
-See [integration contracts](docs/integration-contracts.md) and the executable [artifact example](examples/fitted_model_integration.py). The pipeline never imports training experiments or calls `fit()`.
-
-The normal CLI can explicitly load a model-owner bundle. **Only supply files you trust: pickle/joblib deserialization can execute code.** Bundle validation happens after loading and cannot make an untrusted artifact safe. Without `--trusted-bundle`, the CLI never loads an artifact and keeps its existing behavior.
-
-```bash
-# Replace this path with a trusted bundle exported by the model owner.
-uv run --offline discussion-intelligence \
-  --input data/coarse-discourse-reference-sample.jsonl \
-  --trusted-bundle /path/to/trusted-fitted-models.joblib \
-  --query "RAID data drives" --top-k 3 --format json
-
-# Self-contained synthetic interface checks; no production artifacts required.
-# Creates tiny fitted sklearn objects in temporary test directories and runs
-# both the CLI and the fitted-model example. NOT production model results.
-uv run --offline pytest -q tests/integration/test_trusted_bundles.py
-```
-
-Supported bundle keys are `discourse_model` (text classifier), or `context_model` with both `target_vectorizer` and `parent_vectorizer`; `civility_model` with optional `civility_model_name`; `topic_clusterer` (`assign` interface); and `embedder` (`embed` interface). Context objects take precedence if both classifiers are present, matching the existing example. Missing components stay unavailable; supplied components that fail stay explicitly failed. Predictions retain source IDs and never use gold annotations. Civility remains a conversation-level estimate. Model classes and compatible dependencies must already be installed; loading a bundle does not install dependencies or select/download a checkpoint.
-
-Optional installations are explicit:
-
-```bash
-uv sync --locked --extra embeddings  # sentence-transformers and its ML dependencies
-uv sync --locked --extra reddit      # pandas, pyarrow, requests for reference ingestion
-uv sync --locked --extra corpora     # ConvoKit corpus download/loading
-```
-
-Installing an extra does not select or download a model. Supply an already loaded embedder to `EvidenceIndex` or `analyze`. `utils.quality.embeddings.SentenceTransformerEmbedder` implements `embed(texts)` and can be injected directly.
-
-## Evaluation and review demos
-
-The [curated retrieval evaluation](docs/retrieval-evaluation.md) measures the existing retriever on 10 source-inspected queries from the two reference threads. Its judgments are agent-drafted proposals for Franceli to review, **not an independently annotated held-out benchmark**. The committed [results](examples/retrieval-evaluation.json) retain both successful retrieval and known failures.
-
-```bash
-uv run --offline python examples/evaluate_retrieval.py
-uv run --offline python examples/synthesis_provider_demo.py --mode fabricated
-```
-
-The second command demonstrates rejection of an unsupported claim and safe extractive fallback using a deterministic mock; **no LLM executes**. `--mode quote` demonstrates an accepted quotation, and `--mode error` demonstrates a provider exception.
-
-The report layout decided in #26 is described in [docs/report-format.md](docs/report-format.md), with a [full example](examples/full-report-example.md). It builds on the [report contract](docs/report-contract-proposal.md), [JSON Schema snapshot](examples/insight-report.schema.json), and [actual karma sample report](examples/karma-report.md). Report v1 fields and the exact-quotation policy remain unchanged. The [November team audit](docs/november-team-audit.md) separates implemented code from pending artifacts and owner decisions.
-
-## Repository map
-
-| Path | Purpose |
-|---|---|
-| `src/discussion_intelligence/` | Public pipeline, retrieval, report models, adapters, CLI |
-| `artifacts/` | Canonical schema, connectors, dataset loaders, evaluation scaffolds |
-| `utils/modeling_data/` | Existing deterministic dataset preparation and leakage checks |
-| `utils/quality/` | CGA-CMV civility target, quality scorers, cached sentence embeddings and metrics |
-| `experiments/franceli/` | Training/evaluation experiments, separate from inference |
-| `experiments/quality_scoring/` | Quality scorer comparison and its generated results |
-| `users/franceli/dataset_finalization/` | Existing dataset cleaning and EDA |
-| `utils/reddit_scraper.py` | Sonia's Arctic Shift scraper |
-| `data/` | Small reference conversations, dataset card, split manifest; [data documentation](data/README.md) |
-| `examples/` | Reproducible reports and fitted-model integration example |
-| `tests/` | Original dataset tests and offline integration tests |
-| `docs/` | Dataset documentation, adapter contracts, handoff, validation record, draft PR text |
-| `pyproject.toml`, `uv.lock` | Package metadata, dependency extras, locked environment |
-
-The wheel discovers regular packages only under the toolkit, `artifacts`, and `utils` namespaces. This includes future owner subpackages such as `utils.quality` when their reviewed code lands, without importing or copying that code into this branch. Raw corpora, checkpoints, exploration files, and caches are excluded. The CLI accepts an explicit input path; reference data is available in the repository/source distribution, not embedded in the wheel.
-
-See the [December audit and owner handoffs](docs/final-readiness-audit.md). Gia's integrated scorer now passes the owner compatibility test; the earlier missing-module skip is resolved. A separate actual-corpus run reproduced MiniLM civility scoring, export/reload and explicit embedding retrieval on an unseen discussion. Aisha's integrated factories are tested with mocked clients; these tests do not establish live API success. Franceli's fitted clusterer also ran on reference and unseen discussions; availability does not establish topic quality.
-
-## Team and attribution
-
-| Contributor | Verifiable repository contribution |
-|---|---|
-| Aisha Mouss | Majority-class and TF-IDF + Logistic Regression baselines (`b2624bf`); exact-quotation LLM provider in PR #29 |
-| Franceli Gonzalez | Baseline integration, context-aware discourse classifier and evaluation, dataset cleaning/EDA; clustering issue #17 |
-| Gia Khanh (Gin-CS) | Modeling-data preparation, deterministic splits/leakage checks; CGA-CMV quality scoring and embedding comparison (`utils/quality/`) |
-| Sonia Tyburczy | Arctic Shift Reddit scraper (`02531f1`) |
-| Rohan Verma (rverma44-sudo) | November integration implementation prepared by the coding agent on Rohan's branch for his review; no personal-authorship claim |
-
-At the audit base `e734489`, the original tests passed **36/36**. Franceli reports held-out discourse macro F1 **0.4214** on 9,555 examples in her experiment documentation; this branch does not rerun that training/evaluation or claim model accuracy from integration tests. Actual branch test and demo results are recorded in [validation](docs/integration-validation.md).
-
-## Development and evaluation
-
-```bash
-uv sync --locked
-uv run --offline ruff check src/discussion_intelligence tests/integration examples/fitted_model_integration.py
-uv run --offline ruff format --check src/discussion_intelligence tests/integration examples/fitted_model_integration.py
-uv run --offline pytest -q
-uv build
-```
-
-CI runs lint, tests, the reference demo, and package builds on Python 3.11–3.13. Dependency installation needs network access; the tests and demo do not. No large dataset or model download is part of CI.
-
-The starter `CgaCmvLoader` now follows a linear reply chain, excludes the final outcome before taking the context limit, and hashes a shared pair key when available. This intentionally changes leaky short-thread examples and some hash split assignments. Malformed chains raise instead of guessing an outcome. For the official-split quality benchmark, use `utils.quality.cga_cmv.load_quality_dataset`.
-
-The CGA-CMV quality target, context rules, pair-preserving splits and results are documented in [`docs/quality-scoring.md`](docs/quality-scoring.md). On the official test split (1,364 threads), test ROC-AUC is 0.559 for a length-only baseline, 0.611 for TF-IDF, 0.647 for all-MiniLM-L6-v2 and 0.664 for all-mpnet-base-v2 embeddings, each with logistic regression.
-
-Before December, export/version fitted model artifacts, integrate reviewed clustering and quality work, and evaluate retrieval recall@k plus human-reviewed report coverage and citation usefulness on held-out threads. Exact quotations establish source attribution, not factual correctness, completeness, or human-rated summary quality.
-
-Read [Challenge-Project-Overview.md](Challenge-Project-Overview.md) for advisor expectations and monthly milestones. Training, dataset, and report changes should remain reviewable through issues and draft PRs.
-
-## License
-
-License decision pending advisor and program approval. No license is added by this integration.
-
-## Combined model demonstration
-
-Run the toolkit with the trained MiniLM topic clustering model
-and evidence-grounded reporting:
-
-```bash
-uv sync --locked --extra embeddings --extra llm
-uv run --extra embeddings --extra llm python examples/combined_demo.py
-```
-
-The first run downloads the free MiniLM embedding model.
-The demo generates JSON and Markdown reports from two real
-Reddit discussions. No API key is required by default.
-
-To enable live Gemini synthesis, configure your own
-GEMINI_API_KEY environment variable and run:
-
-```bash
-uv run --extra embeddings --extra llm python examples/combined_demo.py --gemini
-```
-
-Never commit API keys. Gemini availability is subject to API quotas.
-
-Topic clustering was developed by Franceli Gonzalez.
-LLM synthesis was developed by Aisha Mouss.
-Pipeline integration was coordinated by Rohan Verma.
-
-The current clustering model is experimental. Topic IDs are
-numeric, and clustering quality still requires improvement.
-Discourse classification and civility scoring require additional
-fitted model integration.
+**License** · Pending advisor and program approval.

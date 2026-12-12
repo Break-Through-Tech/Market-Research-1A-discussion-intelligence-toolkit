@@ -1,4 +1,6 @@
-# Current integration readiness — November 14, 2026
+# Integration readiness — November 14, 2026
+
+> Historical snapshot before the December merges. See the [README](../README.md) for current capabilities and limitations.
 
 This continuation is Rohan's pipeline/packaging work. It preserves the owners' implementations and does not merge PRs or approve their designs. Earlier handoffs/audits are dated snapshots.
 

@@ -1,28 +1,10 @@
+# Optional quotation selection
 
-# LLM Synthesis
+The default pipeline selects excerpts locally. When you opt in with `--llm openai` or `--llm gemini`, the [provider](../src/discussion_intelligence/llm_synthesis.py) sends the query, retrieved comment text and IDs to the selected service. Only use data you have permission to share.
 
-## Overview
+[PR #33](https://github.com/Break-Through-Tech/Market-Research-1A-discussion-intelligence-toolkit/pull/33) integrated Aisha's `create_openai_provider()` and `create_gemini_provider()` factories. The original [#29](https://github.com/Break-Through-Tech/Market-Research-1A-discussion-intelligence-toolkit/pull/29) and [#31](https://github.com/Break-Through-Tech/Market-Research-1A-discussion-intelligence-toolkit/pull/31) remain open against earlier branches as of December 12, 2026. Both factories use `LLMSynthesisProvider` to request exact quotations and validate the response.
 
-The LLM synthesis component uses OpenAI to identify important
-discussion excerpts from retrieved Reddit comments.
-
-Each selected quotation must be supported by an original
-comment and linked to its evidence ID.
-
-## Implementation
-
-The implementation is located in:
-
-`src/discussion_intelligence/llm_synthesis.py`
-
-It provides:
-
-- `LLMSynthesisProvider`: Builds prompts, processes model
-  responses, and validates evidence citations.
-- `create_openai_provider()`: Creates a provider using the
-  OpenAI Responses API.
-
-## Example Usage
+## Example usage
 
 ```python
 from discussion_intelligence.llm_synthesis import create_openai_provider
@@ -40,64 +22,20 @@ report = analyze(
 The `conversation` variable must contain a valid canonical
 Conversation object.
 
-## API Configuration
+## API configuration
 
-Install project dependencies using:
+Install the optional SDKs with `uv sync --locked --extra llm`. Configure `OPENAI_API_KEY` or `GEMINI_API_KEY` outside the repository for the provider you choose. Keep API keys and live clients out of saved model bundles. See the [CLI example](final-demo.md#optional-synthesis).
 
-```bash
-uv sync
-```
+## Evidence validation
 
-Configure the `OPENAI_API_KEY` environment variable before
-making live API requests.
-
-Do not commit API keys to the repository.
-
-OpenAI API access may require billing or project permissions.
-
-## Evidence Validation
-
-The provider:
-
-1. Uses only supplied Reddit evidence.
-2. Requests exact quotations from the language model.
-3. Checks that referenced evidence IDs exist.
-4. Rejects quotations that do not match the source text.
-5. Rejects duplicate evidence IDs.
-
-If synthesis fails during `analyze()`, the existing pipeline
-uses its deterministic extractive fallback.
-
-The current report schema supports exact excerpts rather
-than unrestricted paraphrased summaries.
+Each selected quotation must match the normalized text of every cited comment. The provider rejects unknown IDs and duplicate IDs within a point. Unsupported text or a failed request leaves the pipeline's local excerpts in place. The [report](report-format.md) records the failure.
 
 ## Testing
 
-Run synthesis tests:
+The [provider tests](../tests/test_llm_synthesis.py) and [workflow tests](../tests/integration/test_final_workflow.py) use mocks. Run them after the [core setup](../README.md#quickstart) without credentials.
 
 ```bash
-uv run pytest tests/test_llm_synthesis.py -v
+uv run --offline pytest -q tests/test_llm_synthesis.py tests/integration/test_final_workflow.py
 ```
 
-Run the full test suite:
-
-```bash
-PYTHONPATH=src:. uv run pytest -q
-```
-
-Run code-quality checks:
-
-```bash
-uv run ruff check src/discussion_intelligence/llm_synthesis.py tests/test_llm_synthesis.py
-```
-
-Tests use mocked model responses and do not require an API key.
-
-## Limitations
-
-- Live OpenAI API behavior has not yet been verified.
-- Synthesis is limited to evidence retrieved by the pipeline.
-- Output is extractive because the report schema requires
-  exact quotations.
-- A configured API key and accessible model are required
-  for live generation.
+Aisha reported a standalone live Gemini test in [#31](https://github.com/Break-Through-Tech/Market-Research-1A-discussion-intelligence-toolkit/pull/31). The offline checks do not verify a live end-to-end run with either service. Source matching cannot establish factual accuracy or whether a quotation answers the question.

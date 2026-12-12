@@ -1,5 +1,7 @@
 # November integration validation
 
+> Historical test record. See the [current workflow](../.github/workflows/tests.yml) for the checks run on each push and pull request.
+
 ## November 14 continuation: checkpoint, evaluation and owner handoffs
 
 The uncommitted trusted-bundle changes from the prior session were explicitly reviewed, including the new `bundles.py` and `test_trusted_bundles.py`. The existing **133 tests passed in 9.69s** before checkpointing. Only those 10 reviewed files were staged and locally committed as `7a496c2` (`feat(cli): support opt-in trusted fitted-model bundles`). The historical section below describes their earlier uncommitted state. No protected or unrelated file was included.
@@ -72,7 +74,7 @@ uv run --offline discussion-intelligence \
 uv run --offline pytest -q tests/integration/test_trusted_bundles.py
 ```
 
-The executed manual demo used a synthetic-only bundle in the temporary directory `/var/folders/0t/v4t4jgjj3b7g8shzry6ps51c0000gn/T/rohan-nov14-integration-oflpdjy8`. `synthetic-interface-only.joblib` contains a fitted tiny TF-IDF/logistic-regression text pipeline and a constant dummy civility regressor named `synthetic-interface-only-not-production`. Its value `0.37` is invented test output, not a trained civility result. Reports are `default-report.{json,md}`, `synthetic-interface-report.{json,md}`, `example-synthetic-report.json`, and `wheel-synthetic-report.json`. These temporary artifacts are outside the repository and may be removed by the OS. The pytest command recreates its own synthetic bundles without these files.
+The manual demo used a synthetic-only bundle in a temporary directory outside the repository. `synthetic-interface-only.joblib` contains a fitted tiny TF-IDF/logistic-regression text pipeline and a constant dummy civility regressor named `synthetic-interface-only-not-production`. Its value `0.37` is invented test output, not a trained civility result. Reports are `default-report.{json,md}`, `synthetic-interface-report.{json,md}`, `example-synthetic-report.json`, and `wheel-synthetic-report.json`. These temporary artifacts are outside the repository and may be removed by the OS. The pytest command recreates its own synthetic bundles without these files.
 
 The five protected file hashes at the start and end of this session were:
 

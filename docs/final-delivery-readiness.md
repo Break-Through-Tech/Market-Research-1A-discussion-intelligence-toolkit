@@ -1,6 +1,8 @@
 # Final delivery readiness — December 5, 2026
 
-This is the current publication snapshot; [the earlier audit](final-readiness-audit.md) remains historical. Main includes Gia's #22/#32 and ingestion #34. The unified demonstration branch is reconciled with main `aebc214573777956939b61b91fdfdb938ffec9b8`, preserving contributor history. Implementation, actual validation and merge status are separate below; a merged adapter does not imply a released fitted model or completed human review.
+> Historical snapshot taken before [PR #35](https://github.com/Break-Through-Tech/Market-Research-1A-discussion-intelligence-toolkit/pull/35) merged on December 5. “This PR” below refers to that demonstration change. See the [README](../README.md) for delivered features and limitations.
+
+At the time of this review, `main` included Gia's #22/#32 and ingestion #34. See the [earlier audit](final-readiness-audit.md) for the baseline. The unified demonstration branch is reconciled with main `aebc214573777956939b61b91fdfdb938ffec9b8`, preserving contributor history. Implementation, actual validation and merge status are separate below; a merged adapter does not imply a released fitted model or completed human review.
 
 | Component / contributor | Implementation completed | Validation completed | Merged on main | Outstanding condition |
 |---|---|---|---|---|

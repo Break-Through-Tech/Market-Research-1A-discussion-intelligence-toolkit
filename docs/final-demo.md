@@ -1,16 +1,8 @@
 # Unified final demonstration
 
-This work is isolated on `rohan/unified-final-demo`, reconciled with main at `aebc214573777956939b61b91fdfdb938ffec9b8` after ingestion PR #34 was merged on December 5, 2026. Existing owner models, adapters, report rendering and synthesis implementations are reused.
+The [offline demo](../examples/final_demo.py) uses the same CLI as local Reddit exports and optional model runs. [PR #34](https://github.com/Break-Through-Tech/Market-Research-1A-discussion-intelligence-toolkit/pull/34) added Reddit ingestion and [PR #35](https://github.com/Break-Through-Tech/Market-Research-1A-discussion-intelligence-toolkit/pull/35) brought these paths together on `main`.
 
-## Civility model decision for Gia
-
-MiniLM is the provisional CPU demonstration candidate, not a final team default. Its official-split ROC-AUC 0.64725447 was reproduced with Gia's unchanged code; that historical export was 23,117 bytes. The new preparation script produces the separately named 23,122-byte candidate recorded in [validation](unified-demo-validation.md). It shares the existing clustering encoder (384 dimensions). Gia's published MPNet result is 0.66358682, with 768 dimensions; that result was not independently rerun here. Their reported confidence intervals overlap, which does not prove equivalence.
-
-Gia should confirm whether to use MiniLM for the student-compute demonstration and retain MPNet as the alternative, or provision MPNet for civility. Both choices remain explicit configuration. Neither predicts per-comment argument strength. The owner-approved encoder revision, preprocessing, split and export checksums belong in the model manifest. No checkpoint or fitted bundle is committed.
-
-The [concrete model-choice request](https://github.com/Break-Through-Tech/Market-Research-1A-discussion-intelligence-toolkit/pull/22#issuecomment-7443204392) was sent to Gia. No confirmation had arrived at validation time; nothing here claims owner approval.
-
-## One public workflow
+## Run the offline demo
 
 `discussion-intelligence` remains the installed entry point. `examples/final_demo.py` calls that same entry point, defaults to the reference source and creates a fresh output directory. It does not automatically load models, download weights, fit anything or construct an LLM client.
 
@@ -18,12 +10,19 @@ The [concrete model-choice request](https://github.com/Break-Through-Tech/Market
 uv sync --locked
 uv run --offline python examples/final_demo.py
 
-# Equivalent installed CLI; choose a new output directory.
+# Reproduce the README example with the installed CLI. Use a new output directory.
 uv run --offline discussion-intelligence \
   --input data/coarse-discourse-reference-sample.jsonl \
-  --query 'RAID data drives' --output-dir /path/to/new/offline-run
+  --query 'higher base clock Sapphire' --top-k 1 --output-dir clock-speed
+```
 
-# Previously unseen local data; JSON, JSONL, canonical and reference formats.
+Compare `clock-speed/report.md` and `clock-speed/report.json` with the [committed reports](../examples/clock-speed/).
+
+## Analyze a different thread
+
+Replace the example paths with your own. The first command reads a local export. The second contacts Arctic Shift even with `uv` in offline mode.
+
+```bash
 uv run --offline discussion-intelligence --input /path/to/thread-export.jsonl \
   --input-format reddit --conversation-index 0 --output-dir /path/to/new/local-run
 
@@ -34,7 +33,11 @@ uv run --offline discussion-intelligence --reddit 'https://redd.it/1f3ocko' \
 
 Each `--output-dir` contains `report.json`, `report.md`, `conversation.json` and `run.json`. The receipt records canonical-file SHA-256, query, top-k, supplied model provenance/checksums, toolkit source hashes, runtime Python/package versions, provider/model override and actual component states. Existing output directories are rejected. `--output`/`--format` retain their original single-report behavior; directory output always writes both formats. `uv --offline` controls dependency resolution; `--reddit` and `--llm` explicitly authorize their respective network calls.
 
+Before sharing local runs, check for source text, usernames and provenance details. Archived threads may be incomplete.
+
 ## Prepare actual fitted artifacts separately
+
+The optional CPU demonstration uses **MiniLM** for semantic search and clustering. It can share the same encoder with Gia's provisional civility model. [The scorer comparison](quality-scoring.md) recommends MPNet for civility when resources allow. Neither is an approved default. The repository contains Franceli's fitted K-Means model, but no encoder weights, fitted civility bundle or fitted discourse classifier.
 
 Install optional dependencies once. Choose an output root outside Git. The following POSIX-shell example uses Python's portable temporary-directory implementation; all source/model locations are discovered or supplied, not tied to the original developer's machine.
 
@@ -86,7 +89,7 @@ The preparation script reuses Gia's official-split loader, leakage checks, `Sent
 
 Preparation examples run from a source checkout. The installed wheel contains runtime/owner modules, not fitted artifacts or repository example scripts. For a source distribution without the tracked K-Means file, supply a trusted repository/release model directory via `--clustering-dir`; otherwise the manifest records that no clustering artifact was supplied.
 
-MPNet remains available via `--model-choice mpnet` with a separately provisioned, pinned `sentence-transformers/all-mpnet-base-v2` encoder. Supply `--clustering-encoder-dir` and `--clustering-encoder-revision` for MiniLM when civility uses MPNet. Without that matching clustering encoder, the report explicitly marks clustering unavailable. No unverified MPNet revision or final team default is invented here.
+MPNet remains available via `--model-choice mpnet` with a separately provisioned, pinned `sentence-transformers/all-mpnet-base-v2` encoder. Supply `--clustering-encoder-dir` and `--clustering-encoder-revision` for MiniLM when civility uses MPNet. Without that matching clustering encoder, the report explicitly marks clustering unavailable. The example above pins only the MiniLM revision.
 
 ## Run the complete optional model path
 
@@ -98,13 +101,15 @@ HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 uv run --no-sync --offline \
   --output-dir "$DEMO_ROOT/trained-run"
 ```
 
-The same options work on the installed CLI and with `--reddit URL_OR_ID`. Manifest entries opt into civility and clustering; `--retrieval semantic` explicitly uses Gia's embedder. `--retrieval tfidf` forces the original retrieval path. Without an explicit retrieval option, legacy supplied bundle embedder behavior is preserved, otherwise TF-IDF is used. A civility-only legacy bundle does not automatically enable semantic retrieval. Current clustering returns numeric IDs; Franceli's readable-topic implementation is awaited.
+The same options work on the installed CLI and with `--reddit URL_OR_ID`. Manifest entries enable civility and clustering. Use `--retrieval semantic` for Gia's embedder or `--retrieval tfidf` for lexical search. Without an explicit choice, the CLI uses a supplied legacy bundle embedder if present and otherwise defaults to TF-IDF.
+
+The integrated clusterer returns numeric IDs. [PR #36](https://github.com/Break-Through-Tech/Market-Research-1A-discussion-intelligence-toolkit/pull/36) proposes readable topics and a discourse classifier export. Neither is part of this workflow.
 
 Only pass **trusted** manifests/artifacts. Pickle/joblib can execute code; a correct checksum is an identity check, not proof of a trustworthy author. Manifests are bounded to 1 MiB. Artifact paths must remain inside the model directory. Hashes and versions are checked before deserialization; encoder inventory/configuration/safetensors are verified before use. Manifest mode discards any embedded retrieval encoder in favor of the verified local encoder. No model is downloaded implicitly by the manifest path. Required local encoder files must already exist. Legacy `--trusted-bundle` remains compatible and retains its original trust/dependency behavior.
 
 Missing optional files/dependencies and invalid artifact identities appear as unavailable/failed components, with extractive/TF-IDF fallback. Malformed manifest schemas and invalid user arguments fail clearly. Missing credentials/SDK initialization errors yield a visible synthesis failure and extraction; SDK exception messages are not persisted. The default no-model workflow always remains usable offline.
 
-## Optional synthesis and future contributor handoffs
+## Optional synthesis
 
 ```bash
 uv sync --locked --extra embeddings --extra llm
@@ -114,8 +119,20 @@ uv run --no-sync discussion-intelligence --input /path/to/export.jsonl \
   --llm gemini --output-dir /path/to/new/llm-run
 ```
 
-`--llm openai` also reuses Aisha's existing factory; `--llm-model` optionally overrides the factory's model name. Default synthesis is extractive. Only mocked provider integration was tested here; Aisha owns live Gemini validation. Accepted output still follows the existing exact-quotation contract, not free-form abstraction. No credentials are stored in the run receipt or artifact manifest.
+`--llm openai` selects the other [quotation provider](llm_synthesis.md). `--llm-model` overrides the selected provider's default model. Only enable a provider for data you can share with that service. The default workflow sends nothing to an LLM.
 
-Franceli can supply existing bundle keys `context_model`, `target_vectorizer`, `parent_vectorizer` or `discourse_model`. No new classifier is implemented here. A named-topic `topic_clusterer` implementing the existing `assign()` protocol can be supplied in the bundle with the numeric `clustering` entry omitted. Owner source/modules, versions and trusted artifact hashes must accompany published exports. Those hooks accept contributions once released without inventing labels or theme names now.
+## Reproduce the engineering checks
 
-See [unseen evaluation design/results](unseen-evaluation.md), [human evaluation worksheet](human-evaluation-worksheet.md), [#34 review](pr34-merge-review.md), [validation](unified-demo-validation.md), and [final readiness matrix](final-delivery-readiness.md).
+Run these commands from the repository root. The [CI workflow](../.github/workflows/tests.yml) also runs the installed CLI and the default demo above. Setup and packaging may need network access.
+
+```bash
+uv sync --locked
+uv run --offline ruff check src/discussion_intelligence tests/integration examples
+uv run --offline ruff format --check src/discussion_intelligence tests/integration examples
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 uv run --offline pytest -q
+uv run --offline python examples/end_to_end_demo.py
+uv run --offline python examples/evaluate_retrieval.py
+uv build
+```
+
+The [reference evaluation](retrieval-evaluation.md) runs on the repository sample. The [two-thread pilot](unseen-evaluation.md) uses separately provisioned data and models. The [validation record](unified-demo-validation.md) and [readiness matrix](final-delivery-readiness.md) document the December 5 review before #35 merged.
