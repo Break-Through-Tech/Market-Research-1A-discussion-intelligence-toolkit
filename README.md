@@ -1,4 +1,4 @@
-# Discussion Intelligence Toolkit | NYU-Advised Research Project
+# Discussion Intelligence Toolkit 
 
 Turn a threaded conversation into a structured report whose discussion points cite the original utterances. This is the Break Through Tech Fall 2026 team project.
 
@@ -318,16 +318,18 @@ uv run --extra embeddings --extra llm python examples/combined_demo.py
 
 The first run downloads the free MiniLM embedding model.
 The demo generates JSON and Markdown reports from two real
-Reddit discussions. No API key is required by default.
+Reddit discussions. 
 
-To enable live Gemini synthesis, configure your own
-GEMINI_API_KEY environment variable and run:
+### Optional: Gemini Integration
+
+The default demonstration runs locally without an API key.
+To enable Gemini-based synthesis, configure the
+
+`GEMINI_API_KEY` environment variable and run:
 
 ```bash
 uv run --extra embeddings --extra llm python examples/combined_demo.py --gemini
 ```
-
-Never commit API keys. Gemini availability is subject to API quotas.
 
 Topic clustering was developed by Franceli Gonzalez.
 LLM synthesis was developed by Aisha Mouss.
