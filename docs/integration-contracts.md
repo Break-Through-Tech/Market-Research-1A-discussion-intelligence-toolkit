@@ -62,7 +62,7 @@ This import is intentionally absent from the current pipeline: `utils.quality` i
 
 ## Franceli's future clusters
 
-Supply an object implementing `assign(utterances)` with canonical IDs. The pipeline groups selected excerpts under `Topic cluster <id>`; it does not invent a semantic theme title. Unassigned/mixed-cluster evidence goes under `Discussion excerpts`. Persisted assignments can be exposed by a small mapping adapter; online clustering belongs to the cluster owner. No clustering algorithm is duplicated by this branch.
+Supply an object implementing `assign(utterances)` with canonical IDs. Numeric IDs are headed `Topic cluster <id>`; other values are headed `Topic: <name>`. The pipeline does not invent names (see [topic names](discourse-and-topic-names.md)). Unassigned/mixed-cluster evidence goes under `Discussion excerpts`. Persisted assignments can be exposed by a small mapping adapter; online clustering belongs to the cluster owner. No clustering algorithm is duplicated by this branch.
 
 ## Trusted artifacts in the CLI and example
 
