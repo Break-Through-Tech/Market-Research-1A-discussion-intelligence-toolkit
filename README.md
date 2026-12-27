@@ -276,7 +276,7 @@ See the [December audit and owner handoffs](docs/final-readiness-audit.md). Gia'
 |---|---|
 | Aisha Mouss ([@aishamouu](https://github.com/aishamouu)) | Majority-class and TF-IDF + Logistic Regression baselines (`b2624bf`); exact-quotation LLM provider in PR #29 |
 | Franceli Gonzalez ([@francelivgonzalez](https://github.com/francelivgonzalez)) | Baseline integration, context-aware discourse classifier and evaluation, dataset cleaning/EDA; clustering issue #17 |
-| Gia Khanh Trieu ([@Gin-CS](https://github.com/Gin-CS)) | Modeling-data preparation, deterministic splits/leakage checks; CGA-CMV quality scoring and embedding comparison (`utils/quality/`) |
+| Gia Khanh Trieu ([@giakhanh-trieu](https://github.com/giakhanh-trieu)) | Modeling-data preparation, deterministic splits/leakage checks; CGA-CMV quality scoring and embedding comparison (`utils/quality/`) |
 | Rohan Verma ([@rverma44-sudo](https://github.com/rverma44-sudo)) | November pipeline integration coordinated on Rohan’s branch; implementation prepared |
 
 At the audit base `e734489`, the original tests passed **36/36**. Franceli reports held-out discourse macro F1 **0.4214** on 9,555 examples in her experiment documentation; this branch does not rerun that training/evaluation or claim model accuracy from integration tests. Actual branch test and demo results are recorded in [validation](docs/integration-validation.md).
